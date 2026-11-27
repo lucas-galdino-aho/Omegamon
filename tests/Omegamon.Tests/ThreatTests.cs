@@ -136,7 +136,7 @@ public class LocalAddressTests
     [Fact]
     public void Own_ipv6_is_this_machine_and_never_alerts()
     {
-        Omegamon.Analyzer.LocalAddresses.Load([(System.Net.IPAddress.Parse("2804:868:d061:7570:a8a8:764f:e729:86b3"), 128), (System.Net.IPAddress.Parse("2804:868:d061:7570:5cfa:5ef9:8cd1:ea10"), 64)]);
+        Omegamon.Analyzer.LocalAddresses.Pin([(System.Net.IPAddress.Parse("2804:868:d061:7570:a8a8:764f:e729:86b3"), 128), (System.Net.IPAddress.Parse("2804:868:d061:7570:5cfa:5ef9:8cd1:ea10"), 64)]);
         Assert.Equal(AddressCategory.Self, Omegamon.Analyzer.AddressClassifier.Classify(System.Net.IPAddress.Parse("2804:868:d061:7570:a8a8:764f:e729:86b3")));
         Assert.Equal(AddressCategory.Private, Omegamon.Analyzer.AddressClassifier.Classify(System.Net.IPAddress.Parse("2804:868:d061:7570::42")));
         Assert.Equal(AddressCategory.Public, Omegamon.Analyzer.AddressClassifier.Classify(System.Net.IPAddress.Parse("2804:868:d061:9999::1")));

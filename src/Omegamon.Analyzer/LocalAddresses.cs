@@ -26,7 +26,11 @@ public static class LocalAddresses
         lock (Gate) return _onLink.Any(net => net.Contains(n));
     }
 
-    public static void Load(IEnumerable<(IPAddress Address, int PrefixLength)> addresses)
+    private static bool _pinned;
+
+    public static void Pin(IEnumerable<(IPAddress Address, int PrefixLength)> addresses) => Load(addresses, true);
+
+    private static void Load(IEnumerable<(IPAddress Address, int PrefixLength)> addresses, bool pin)
     {
         var own = new HashSet<IPAddress>();
         var onLink = new List<IPNetwork>();
@@ -42,6 +46,8 @@ public static class LocalAddresses
         }
         lock (Gate)
         {
+            if (_pinned && !pin) return;
+            _pinned |= pin;
             _own = own;
             _onLink = onLink.Distinct().ToList();
             _loadedAt = DateTime.UtcNow;
@@ -52,6 +58,7 @@ public static class LocalAddresses
     {
         lock (Gate)
         {
+            if (_pinned) return;
             if (!_subscribed)
             {
                 _subscribed = true;
@@ -74,7 +81,7 @@ public static class LocalAddresses
         {
             return;
         }
-        Load(list);
+        Load(list, false);
     }
 
     private static IPAddress Mask(IPAddress ip, int prefix)
