@@ -91,3 +91,4 @@
 - Versão 0.1.2
 - Descartes do WFP voltam a chegar: o `FWPM_NET_EVENT3` entregue pelo `FwpmNetEventSubscribe2` usa o cabeçalho versão 2 (tipo no offset 104, união no 112), e o serviço lia como cabeçalho versão 3 (136/144), descartando todo evento. Conexões barradas pelo bloqueio padrão (ex.: Microsoft Store) não apareciam em Conexões, Pendentes nem Bloqueios; os "Bloqueado" vistos vinham só de regras explícitas casadas no ETW
 - Versão 0.1.3
+- Configurações: as caixas de Inteligência (DNS reverso, loopback, gravação de payload, AbuseIPDB) valem na hora; antes só o "Salvar" do rodapé as enviava, e o "Salvar" do Omega In Force recarregava a tela desmarcando o AbuseIPDB

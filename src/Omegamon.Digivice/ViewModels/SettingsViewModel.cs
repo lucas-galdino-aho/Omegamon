@@ -179,14 +179,14 @@ public sealed partial class SettingsViewModel : ObservableObject
         AllowEnforceManaged = s.AllowEnforceOnManagedDevice;
         AllowAlterSManaged = s.AllowAlterSOnManagedDevice;
         Trusted = s.TrustedAlerts.OrderBy(kv => kv.Value).ToList();
-        _loading = false;
         DigiEggTimeout = s.DigiEggTimeoutSeconds;
         OnceDuration = s.OnceDurationSeconds;
         HoldTimeout = s.HoldTimeoutSeconds;
         ShowLoopback = s.ShowLoopback;
         AutoPayload = s.AutoPayload;
-        _loading = true;
         AiEnabled = s.AiEnabled;
+        ReverseDns = s.ReverseDnsEnabled;
+        ReputationEnabled = s.ReputationEnabled;
         _loading = false;
         AiProviderOption = AiProviderOptions.FirstOrDefault(o => o.Value == s.AiProvider) ?? AiProviderOptions[0];
         AiModel = s.AiModel;
@@ -194,9 +194,20 @@ public sealed partial class SettingsViewModel : ObservableObject
         AiKeySet = s.AiKeySet;
         AiAuto = s.AiAuto;
         AiDailyLimit = s.AiDailyLimit;
-        ReverseDns = s.ReverseDnsEnabled;
-        ReputationEnabled = s.ReputationEnabled;
         ReputationKeySet = s.ReputationKeySet;
+    }
+
+    partial void OnShowLoopbackChanged(bool value) => SendIfUser(new SettingsUpdate { ShowLoopback = value });
+
+    partial void OnAutoPayloadChanged(bool value) => SendIfUser(new SettingsUpdate { AutoPayload = value });
+
+    partial void OnReverseDnsChanged(bool value) => SendIfUser(new SettingsUpdate { ReverseDnsEnabled = value });
+
+    partial void OnReputationEnabledChanged(bool value) => SendIfUser(new SettingsUpdate { ReputationEnabled = value });
+
+    private void SendIfUser(SettingsUpdate update)
+    {
+        if (!_loading) _ = _link.Send(JogressProtocol.Client.SetSettings, update);
     }
 
     public void StatusChanged() => OnPropertyChanged(string.Empty);
