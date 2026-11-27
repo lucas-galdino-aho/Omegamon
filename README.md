@@ -54,12 +54,12 @@ O MSI instala o serviço e o Digivice (self-contained, sem precisar do .NET) em 
 
 ```powershell
 ./installer/build.ps1
-msiexec /i installer\bin\Release\Omegamon-0.1.1.msi
+msiexec /i installer\bin\Release\Omegamon-0.1.2.msi
 ```
 
 Sem o Cocytus, o bloqueio ativo usa só o WFP: conexões sem regra são bloqueadas e avisadas em vez de seguradas. O MSI só leva o driver quando existe o pacote assinado pela Microsoft em `drivers\Cocytus\signed\` (`.inf`, `.sys`, `.cat`), e então o instala por padrão. Para testar o pacote assinado com certificado de teste: `./installer/build.ps1 -DriverPackage <pasta Release\Cocytus do artefato>` e `msiexec /i ... INSTALLCOCYTUS=1`.
 
-Um tag `v*` (ex.: `v0.1.1`, igual à `Version` do `Directory.Build.props`) roda o CI e cria uma Release **rascunho** com o MSI; a publicação é manual. O CAB do driver fica só no artefato `cocytus-attestation`.
+Um tag `v*` (ex.: `v0.1.2`, igual à `Version` do `Directory.Build.props`) roda o CI e cria uma Release **rascunho** com o MSI; a publicação é manual. O CAB do driver fica só no artefato `cocytus-attestation`.
 
 ## Driver Cocytus
 
@@ -87,14 +87,15 @@ Com o driver carregado, instale o MSI (sem `INSTALLCOCYTUS`, o driver já está 
 
 ## Execução
 
-Instalado, tudo fica em `C:\Program Files\Omegamon`; compilado, os dois executáveis saem em `out\<Configuração>\`. Abra só o `Omegamon.exe`: se o serviço não estiver rodando, a interface inicia o `omegamon-service.exe` da mesma pasta (sem console; log em `%LocalAppData%\Omegamon\omegamon-service.log`) e o encerra ao fechar. Se o serviço do Windows estiver instalado, ela apenas o inicia e ele continua rodando depois.
+Instalado, a interface fica em `C:\Program Files\Omegamon` e o serviço em `C:\Program Files\Omegamon\service` (cada um com o seu runtime, sem DLLs compartilhadas); compilado, os dois executáveis saem em `out\<Configuração>\`. Abra só o `Omegamon.exe`: se o serviço não estiver rodando, a interface inicia o `omegamon-service.exe` de `service\`, ou da mesma pasta no build (sem console; log em `%LocalAppData%\Omegamon\omegamon-service.log`) e o encerra ao fechar. Se o serviço do Windows estiver instalado, ela apenas o inicia e ele continua rodando depois.
 
 A interface fica na bandeja: o ícone mostra o estado (verde monitor, laranja bloqueio ativo, âmbar conexões seguradas ou alertas, vermelho desconectado), o clique abre a janela, e fechar a janela só a esconde. Para encerrar, use "Sair" no menu do ícone. Em Configurações › Interface, "Iniciar com o Windows" cria uma tarefa agendada que abre o Omegamon na bandeja no login, já elevado.
 
 Como serviço do Windows (o MSI já faz isso):
 
 ```powershell
-omegamon-service.exe install              # idempotente; --cocytus instala também o pacote do driver de driveromegamon-service.exe uninstall            # remove os filtros WFP, o driver e o serviço
+omegamon-service.exe install              # idempotente; --cocytus instala também o pacote do driver de driver\
+omegamon-service.exe uninstall            # remove os filtros WFP, o driver e o serviço
 ```
 
 ## Omega In Force: análise por IA (opcional)
@@ -115,7 +116,7 @@ Sinais de alerta (usados pelo filtro "Só suspeitas", pelo modo do Gabumon e pel
 Se a rede parar e a interface não estiver acessível, em um terminal elevado:
 
 ```powershell
-omegamon-service.exe digiegg
+& "C:\Program Files\Omegamon\service\omegamon-service.exe" digiegg
 ```
 
 Isso remove todos os filtros WFP do Omegamon e volta ao modo monitor. Se o executável não estiver disponível, os filtros podem ser listados com `netsh wfp show filters` (provider `Omegamon`).

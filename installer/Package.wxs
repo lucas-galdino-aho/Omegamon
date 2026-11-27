@@ -6,17 +6,21 @@
     <Property Id="INSTALLCOCYTUS" Value="$(CocytusDefault)" Secure="yes" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/lucas-galdino-aho/Omegamon" />
     <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="REINSTALLMODE" Value="amus" />
     <Icon Id="OmegamonIcon" SourceFile="$(sys.SOURCEFILEDIR)..\src\Omegamon.Digivice\omegamon.ico" />
     <Property Id="ARPPRODUCTICON" Value="OmegamonIcon" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="Omegamon">
-        <Directory Id="DRIVERFOLDER" Name="driver" />
+        <Directory Id="SERVICEFOLDER" Name="service">
+          <Directory Id="DRIVERFOLDER" Name="driver" />
+        </Directory>
       </Directory>
     </StandardDirectory>
 
     <Feature Id="Main" Title="Omegamon">
       <Files Directory="INSTALLFOLDER" Include="$(AppDir)\**" />
+      <Files Directory="SERVICEFOLDER" Include="$(ServiceDir)\**" />
       <?ifdef DriverDir ?>
       <Files Directory="DRIVERFOLDER" Include="$(DriverDir)\*" />
       <?endif ?>
@@ -39,8 +43,8 @@
     </DirectoryRef>
 
     <SetProperty Id="COCYTUSARG" Value="--cocytus" After="CostFinalize" Sequence="execute" Condition="INSTALLCOCYTUS=&quot;1&quot;" />
-    <SetProperty Id="OmegamonInstall" Value="&quot;[INSTALLFOLDER]omegamon-service.exe&quot; install [COCYTUSARG]" Before="OmegamonInstall" Sequence="execute" />
-    <SetProperty Id="OmegamonUninstall" Value="&quot;[INSTALLFOLDER]omegamon-service.exe&quot; uninstall" Before="OmegamonUninstall" Sequence="execute" />
+    <SetProperty Id="OmegamonInstall" Value="&quot;[SERVICEFOLDER]omegamon-service.exe&quot; install [COCYTUSARG]" Before="OmegamonInstall" Sequence="execute" />
+    <SetProperty Id="OmegamonUninstall" Value="&quot;[SERVICEFOLDER]omegamon-service.exe&quot; uninstall" Before="OmegamonUninstall" Sequence="execute" />
 
     <CustomAction Id="OmegamonInstall" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixQuietExec" Execute="deferred" Impersonate="no" Return="check" />
     <CustomAction Id="OmegamonUninstall" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixQuietExec" Execute="deferred" Impersonate="no" Return="ignore" />

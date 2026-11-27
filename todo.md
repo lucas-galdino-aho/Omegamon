@@ -63,5 +63,5 @@
 - [ ] Testar o MSI sem o Cocytus: instalar, bloqueio ativo só com WFP, reparar, atualizar para uma versão maior e desinstalar (filtros WFP e serviço removidos)
 - [ ] MSI que falha na atualização (rollback) deixa os filtros WFP persistentes do bloqueio ativo sem o serviço: a rede fica bloqueada para tudo sem regra até reinstalar. Remover os filtros antes da troca de arquivos (ou no rollback) e não falhar a instalação só porque o serviço não iniciou
 - [ ] Npcap ausente: em Configurações, mostrar "Npcap não instalado" com link para npcap.com em vez do erro técnico, e citar o Npcap na tela final do instalador (a licença gratuita não permite embuti-lo; só com Npcap OEM)
-- [ ] Primeira Release sem o Cocytus: tag `v0.1.1` e publicar a Release rascunho (o README já aponta para /releases/latest)
+- [ ] Primeira Release sem o Cocytus: tag `v0.1.2` e publicar a Release rascunho (o README já aponta para /releases/latest)
 - [ ] Release com o Cocytus (testado com Driver Verifier e assinado): MSI com o pacote de `drivers/Cocytus/signed/`, testado com o driver instalado por padrão

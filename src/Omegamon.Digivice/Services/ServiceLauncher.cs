@@ -52,9 +52,18 @@ public sealed class ServiceLauncher(DigiviceLink link)
         return true;
     }
 
+    public static string ServiceExePath
+    {
+        get
+        {
+            var installed = Path.Combine(AppContext.BaseDirectory, "service", ServiceExe);
+            return File.Exists(installed) ? installed : Path.Combine(AppContext.BaseDirectory, ServiceExe);
+        }
+    }
+
     private void StartLocal()
     {
-        var exe = Path.Combine(AppContext.BaseDirectory, ServiceExe);
+        var exe = ServiceExePath;
         if (!File.Exists(exe))
         {
             Set(LaunchState.NotFound, exe);
@@ -71,7 +80,7 @@ public sealed class ServiceLauncher(DigiviceLink link)
                 CreateNoWindow = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
-                WorkingDirectory = AppContext.BaseDirectory
+                WorkingDirectory = Path.GetDirectoryName(exe)!
             },
             EnableRaisingEvents = true
         };

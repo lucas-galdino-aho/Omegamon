@@ -195,7 +195,7 @@
     <sys:String x:Key="Settings.ScaleHelp">Também com Ctrl +/− ou Ctrl + roda do mouse.</sys:String>
     <sys:String x:Key="Settings.SaveHelp">Idioma, tema e tamanho são aplicados na hora. Os demais itens são enviados ao serviço quando você salva.</sys:String>
     <sys:String x:Key="Settings.AboutSection">SOBRE</sys:String>
-    <sys:String x:Key="Settings.Recovery">Recuperação de emergência: execute "omegamon-service digiegg" como administrador para remover todos os filtros do Omegamon.</sys:String>
+    <sys:String x:Key="Settings.Recovery">Recuperação de emergência: execute "C:\Program Files\Omegamon\service\omegamon-service.exe digiegg" como administrador para remover todos os filtros do Omegamon.</sys:String>
     <sys:String x:Key="Theme.Dark">Escuro</sys:String>
     <sys:String x:Key="Theme.Light">Claro</sys:String>
 

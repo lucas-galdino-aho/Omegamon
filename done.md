@@ -86,3 +86,6 @@
 - Sensor: recebimento UDP do ETW com origem e destino trocados; respostas (DNS etc.) apareciam como entrada vinda da própria máquina, sem regra
 - Tabelas: colunas de largura fixa não encolhem mais até 20 px quando a tela abre estreita; veredito como primeira coluna, só com ícone (texto no tooltip), em Conexões e Bloqueios
 - Versão 0.1.1
+- MSI instala o serviço em `service\` (com o driver em `service\driver\`) e o Digivice na raiz, cada um com o próprio runtime self-contained, no lugar da mescla de DLLs: a pasta única fazia o Digivice carregar a `System.Text.Json` 10 do serviço sem a `System.IO.Pipelines` correspondente, e toda mensagem do serviço derrubava a conexão. Atualizações sobrescrevem todos os arquivos (`REINSTALLMODE=amus`)
+- Digivice registra em `digivice.log` o motivo de cada queda da conexão com o serviço e reconecta também após exceções inesperadas
+- Versão 0.1.2

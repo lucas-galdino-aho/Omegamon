@@ -195,7 +195,7 @@
     <sys:String x:Key="Settings.ScaleHelp">Also Ctrl +/− or Ctrl + mouse wheel.</sys:String>
     <sys:String x:Key="Settings.SaveHelp">Language, theme and size apply instantly. The other items are sent to the service when you save.</sys:String>
     <sys:String x:Key="Settings.AboutSection">ABOUT</sys:String>
-    <sys:String x:Key="Settings.Recovery">Emergency recovery: run "omegamon-service digiegg" as administrator to remove every Omegamon filter.</sys:String>
+    <sys:String x:Key="Settings.Recovery">Emergency recovery: run "C:\Program Files\Omegamon\service\omegamon-service.exe digiegg" as administrator to remove every Omegamon filter.</sys:String>
     <sys:String x:Key="Theme.Dark">Dark</sys:String>
     <sys:String x:Key="Theme.Light">Light</sys:String>
 

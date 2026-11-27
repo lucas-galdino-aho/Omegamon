@@ -38,6 +38,7 @@ public sealed class DigiviceLink : IAsyncDisposable
     {
         _client.ConnectionChanged += c => Ui(() => ConnectionChanged?.Invoke(c));
         _client.MessageReceived += OnMessage;
+        _client.Dropped += App.Log;
     }
 
     public void Start() => _client.Start();

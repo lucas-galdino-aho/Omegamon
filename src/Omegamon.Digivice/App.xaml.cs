@@ -139,7 +139,7 @@ public partial class App : Application
 
     public static string LogPath { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Omegamon", "digivice.log");
 
-    private static void Log(Exception? ex)
+    internal static void Log(Exception? ex)
     {
         if (ex == null) return;
         try

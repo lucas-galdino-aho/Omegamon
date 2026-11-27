@@ -12,6 +12,7 @@ public sealed class JogressClient : IAsyncDisposable
 
     public event Action<JogressMessage>? MessageReceived;
     public event Action<bool>? ConnectionChanged;
+    public event Action<Exception>? Dropped;
 
     public bool IsConnected => _pipe?.IsConnected == true;
 
@@ -54,8 +55,9 @@ public sealed class JogressClient : IAsyncDisposable
             }
             catch (OperationCanceledException) { break; }
             catch (TimeoutException) { }
-            catch (IOException) { }
+            catch (IOException ex) { if (_pipe != null) Dropped?.Invoke(ex); }
             catch (UnauthorizedAccessException) { }
+            catch (Exception ex) { Dropped?.Invoke(ex); }
             if (_pipe != null)
             {
                 _pipe = null;
