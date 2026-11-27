@@ -77,3 +77,5 @@
 - Instalador MSI (WiX 5) gerado no CI: serviço e Digivice self-contained, atalho, serviço registrado e iniciado, desinstalação que remove antes os filtros WFP e o driver; Cocytus opcional (`INSTALLCOCYTUS=1`) até existir o pacote assinado em `drivers/Cocytus/signed/`
 - `omegamon-service install` idempotente e com `--cocytus` (instala o pacote do driver pelo INF via DiInstallDriver); `uninstall` tolera serviço ausente e remove o pacote via DiUninstallDriver
 - Tag `v*` cria Release rascunho com o MSI e o CAB do driver; `CLAUDE.md` com as convenções do projeto
+- `scripts/cocytus-vm.ps1` vira `scripts/cocytus-test.ps1` e serve também para máquina pessoal: suspende o BitLocker antes de mudar Secure Boot e testsigning, Driver Verifier com reset em falha de boot e passo `Restore` (remove o certificado de teste e desliga o testsigning)
+- Instalador de produção sem o Cocytus: o MSI só leva o driver com o pacote assinado pela Microsoft (ou `-DriverPackage` explícito para teste) e a Release rascunho leva só o MSI

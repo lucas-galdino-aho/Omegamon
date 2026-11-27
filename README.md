@@ -55,12 +55,11 @@ O MSI instala o serviço e o Digivice (self-contained, sem precisar do .NET) em 
 ```powershell
 ./installer/build.ps1
 msiexec /i installer\bin\Release\Omegamon-0.1.0.msi
-msiexec /i installer\bin\Release\Omegamon-0.1.0.msi INSTALLCOCYTUS=1
 ```
 
-O pacote do Cocytus vai junto em `driver\`, mas só é instalado com `INSTALLCOCYTUS=1` enquanto for o assinado com certificado de teste. Com o pacote assinado pela Microsoft em `drivers\Cocytus\signed\` (`.inf`, `.sys`, `.cat`), o build usa ele e passa a instalar o Cocytus por padrão.
+Sem o Cocytus, o bloqueio ativo usa só o WFP: conexões sem regra são bloqueadas e avisadas em vez de seguradas. O MSI só leva o driver quando existe o pacote assinado pela Microsoft em `drivers\Cocytus\signed\` (`.inf`, `.sys`, `.cat`), e então o instala por padrão. Para testar o pacote assinado com certificado de teste: `./installer/build.ps1 -DriverPackage <pasta Release\Cocytus do artefato>` e `msiexec /i ... INSTALLCOCYTUS=1`.
 
-Um tag `v*` (ex.: `v0.1.0`, igual à `Version` do `Directory.Build.props`) roda o CI e cria uma Release **rascunho** com o MSI e o CAB do driver; a publicação é manual.
+Um tag `v*` (ex.: `v0.1.0`, igual à `Version` do `Directory.Build.props`) roda o CI e cria uma Release **rascunho** com o MSI; a publicação é manual. O CAB do driver fica só no artefato `cocytus-attestation`.
 
 ## Driver Cocytus
 
@@ -71,16 +70,17 @@ O CI (`.github/workflows/build.yml`, runner `windows-2022` com VS 2022 e WDK) co
 
 Para compilar localmente: `msbuild drivers\Cocytus\Cocytus.vcxproj /p:Configuration=Release /p:Platform=x64` com o MSBuild x64 (o de 32 bits não carrega o InfVerif do WDK 26100).
 
-### Teste em VM com Driver Verifier
+### Teste com Driver Verifier
 
-Em uma VM Hyper-V com Secure Boot desligado, extraia o artefato `cocytus` e, em um PowerShell elevado:
+Em uma VM ou em máquina que você consiga recuperar, extraia o artefato `cocytus` e, em um PowerShell elevado:
 
 ```powershell
-.\scripts\cocytus-vm.ps1 -Step Prepare -Package <pasta do artefato>    # certificado de teste, testsigning, dump; reinicie
-.\scripts\cocytus-vm.ps1 -Step Install -Package <pasta do artefato>    # instala pelo INF e carrega o driver
-.\scripts\cocytus-vm.ps1 -Step Verifier                                # liga o Driver Verifier; reinicie
-.\scripts\cocytus-vm.ps1 -Step Status                                  # estado do driver, do Verifier e dumps
-.\scripts\cocytus-vm.ps1 -Step Uninstall -Package <pasta do artefato>
+.\scripts\cocytus-test.ps1 -Step Prepare -Package <pasta do artefato>    # suspende o BitLocker; com Secure Boot ligado, desligue no firmware e rode de novo; depois certificado de teste, testsigning, dump; reinicie
+.\scripts\cocytus-test.ps1 -Step Install -Package <pasta do artefato>    # instala pelo INF e carrega o driver
+.\scripts\cocytus-test.ps1 -Step Verifier                                # liga o Driver Verifier (desliga sozinho se o boot falhar); reinicie
+.\scripts\cocytus-test.ps1 -Step Status                                  # estado do driver, do Verifier e dumps
+.\scripts\cocytus-test.ps1 -Step Uninstall -Package <pasta do artefato>
+.\scripts\cocytus-test.ps1 -Step Restore -Package <pasta do artefato>    # remove o certificado de teste e desliga o testsigning; religue o Secure Boot
 ```
 
 Com o driver carregado, instale o MSI (sem `INSTALLCOCYTUS`, o driver já está no sistema) e percorra os cenários do `todo.md`: segurar, liberar, timeout, fechar o Digivice com conexões seguradas, parar o serviço e descarregar o driver.

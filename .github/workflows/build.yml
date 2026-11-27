@@ -105,7 +105,6 @@ jobs:
         run: dotnet test Omegamon.sln -c Release --no-build --nologo
 
   installer:
-    needs: cocytus
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v5
@@ -113,11 +112,6 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 8.0.x
-
-      - uses: actions/download-artifact@v5
-        with:
-          name: cocytus
-          path: drivers/Cocytus/bin
 
       - name: Build MSI
         shell: pwsh
@@ -150,4 +144,3 @@ jobs:
           --title "Omegamon ${{ github.ref_name }}"
           --generate-notes
           dist/omegamon-installer/*.msi
-          dist/cocytus-attestation/*.cab

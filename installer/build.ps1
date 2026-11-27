@@ -9,11 +9,8 @@ $stage = Join-Path $PSScriptRoot 'stage'
 $app = Join-Path $stage 'app'
 $driver = Join-Path $stage 'driver'
 $signed = Join-Path $root 'drivers\Cocytus\signed'
-$testSigned = Join-Path $root 'drivers\Cocytus\bin\Release\Cocytus'
 
-if (-not $DriverPackage) {
-    $DriverPackage = if (Test-Path (Join-Path $signed 'omegamon-cocytus.inf')) { $signed } else { $testSigned }
-}
+if (-not $DriverPackage) { $DriverPackage = $signed }
 $cocytusDefault = if ((Resolve-Path $DriverPackage -ErrorAction SilentlyContinue).Path -eq (Resolve-Path $signed -ErrorAction SilentlyContinue).Path) { 1 } else { 0 }
 
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
@@ -30,7 +27,7 @@ if (Test-Path (Join-Path $DriverPackage 'omegamon-cocytus.inf')) {
     Write-Host "Driver package: $DriverPackage (installed by default: $cocytusDefault)"
 } else {
     $cocytusDefault = 0
-    Write-Warning "Driver package not found at $DriverPackage; building the MSI without Cocytus."
+    Write-Host "No driver package at $DriverPackage; building the MSI without Cocytus."
 }
 
 dotnet build (Join-Path $PSScriptRoot 'Omegamon.Installer.wixproj') -c $Configuration --nologo -p:CocytusDefault=$cocytusDefault
