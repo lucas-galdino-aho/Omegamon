@@ -24,21 +24,28 @@ jobs:
         if: always()
         shell: pwsh
         run: |
+          function Notice([string]$Title, [string[]]$Lines) {
+            $body = (($Lines | ForEach-Object { $_.Replace('%', '%25').Replace("`r", '') }) -join '%0A')
+            Write-Output "::notice title=$Title::$body"
+          }
           foreach ($log in 'release.log', 'debug.log') {
             if (-not (Test-Path $log)) { continue }
             $text = Get-Content $log
             $warnings = @($text | Select-String -Pattern ': warning ' | ForEach-Object { $_.Line.Trim() } | Sort-Object -Unique)
             $analyze = [bool]($text | Select-String -SimpleMatch '/analyze' -Quiet)
             $infverif = [bool]($text | Select-String -SimpleMatch 'infverif' -Quiet)
-            $body = "warnings=$($warnings.Count) analyze=$analyze infverif=$infverif%0A" + (($warnings | Select-Object -First 40) -join '%0A')
-            Write-Output "::notice title=$log::$body"
-            $errors = @($text | Select-String -Pattern '(?i)(error|fail|signability|infverif\.exe|inf2cat\.exe)' | Where-Object { $_.Line -notmatch '0 Error\(s\)|/errorReport|ErrorReport|TreatWarningAsError|WarningsAsErrors|ContinueOnError' } | ForEach-Object { $_.Line.Trim() } | Select-Object -Unique -First 40)
-            if ($errors.Count -gt 0) { Write-Output "::notice title=$log errors::$($errors -join '%0A')" }
+            Notice $log (@("warnings=$($warnings.Count) analyze=$analyze infverif=$infverif") + @($warnings | Select-Object -First 40))
+            $errors = @($text | Select-String -Pattern '(?i)(: error |error \d+|errors?:|signability|\bfailed\b)' | Where-Object { $_.Line -notmatch 'skipped|0 Error\(s\)' } | ForEach-Object { $_.Line.Trim() } | Select-Object -Unique -First 30)
+            if ($errors.Count -gt 0) { Notice "$log errors" $errors }
+            $failed = ($text | Select-String -SimpleMatch 'Build FAILED.' | Select-Object -First 1).LineNumber
+            if ($failed) {
+              $tail = @($text[[Math]::Max(0, $failed - 80)..($failed - 1)] | Where-Object { $_ -notmatch 'skipped' -and $_.Trim() } | Select-Object -Last 40 | ForEach-Object { $_.Trim() })
+              Notice "$log tail" $tail
+            }
           }
           $root = Resolve-Path drivers/Cocytus/bin -ErrorAction SilentlyContinue
           if ($root) {
-            $files = Get-ChildItem $root -Recurse -File | ForEach-Object { "$($_.FullName.Substring($root.Path.Length + 1)) $($_.Length)" }
-            Write-Output "::notice title=artifacts::$($files -join '%0A')"
+            Notice 'artifacts' @(Get-ChildItem $root -Recurse -File | ForEach-Object { "$($_.FullName.Substring($root.Path.Length + 1)) $($_.Length)" })
           }
 
       - uses: actions/upload-artifact@v5
