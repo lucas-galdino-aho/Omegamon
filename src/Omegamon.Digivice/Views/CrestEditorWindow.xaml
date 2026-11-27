@@ -1,0 +1,79 @@
+<Window x:Class="Omegamon.Digivice.Views.CrestEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource Editor.Title}"
+        Width="560" SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource Brush.Surface}"
+        Foreground="{DynamicResource Brush.Text}"
+        FontFamily="{StaticResource Font.Ui}"
+        FontSize="12"
+        TextOptions.TextFormattingMode="Ideal"
+        UseLayoutRounding="True">
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="140" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Style="{StaticResource Text.Label}" Text="{DynamicResource Col.Action}" />
+        <StackPanel Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,10">
+            <RadioButton x:Name="ActAllow" Style="{StaticResource Segment}" GroupName="act" IsChecked="True" Content="{DynamicResource Verdict.Allow}" />
+            <RadioButton x:Name="ActDeny" Style="{StaticResource Segment}" GroupName="act" Content="{DynamicResource Verdict.Deny}" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="1" Style="{StaticResource Text.Label}" Text="{DynamicResource Col.Direction}" />
+        <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,10">
+            <RadioButton x:Name="DirOut" Style="{StaticResource Segment}" GroupName="dir" IsChecked="True" Content="{DynamicResource Direction.Outbound}" />
+            <RadioButton x:Name="DirIn" Style="{StaticResource Segment}" GroupName="dir" Content="{DynamicResource Direction.Inbound}" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="2" Style="{StaticResource Text.Label}" Text="{DynamicResource Col.App}" />
+        <TextBox x:Name="AppBox" Grid.Row="2" Grid.Column="1" Margin="0,0,8,4" FontFamily="{StaticResource Font.Mono}" />
+        <Button Grid.Row="2" Grid.Column="2" Margin="0,0,0,4" Content="{DynamicResource Editor.Browse}" Click="OnBrowse" />
+        <TextBlock Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Text.Muted}" FontSize="11" Margin="0,0,0,10" Text="{DynamicResource Editor.AppHelp}" />
+
+        <TextBlock Grid.Row="4" Style="{StaticResource Text.Label}" Text="{DynamicResource Col.Destination}" />
+        <TextBox x:Name="HostBox" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,0,0,4" FontFamily="{StaticResource Font.Mono}" />
+        <TextBlock Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource Text.Muted}" FontSize="11" Margin="0,0,0,10" Text="{DynamicResource Editor.HostHelp}" />
+
+        <TextBlock Grid.Row="6" Style="{StaticResource Text.Label}" Text="{DynamicResource Col.Port}" />
+        <StackPanel Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBox x:Name="PortBox" Width="100" FontFamily="{StaticResource Font.Mono}" />
+            <TextBlock Style="{StaticResource Text.Label}" Margin="16,0,8,0" Text="{DynamicResource Col.Protocol}" />
+            <ComboBox x:Name="ProtoBox" Width="120" SelectedIndex="0">
+                <ComboBoxItem Content="{DynamicResource Crest.AnyProtocol}" Tag="Any" />
+                <ComboBoxItem Content="TCP" Tag="Tcp" />
+                <ComboBoxItem Content="UDP" Tag="Udp" />
+            </ComboBox>
+        </StackPanel>
+
+        <TextBlock Grid.Row="7" Style="{StaticResource Text.Label}" Text="{DynamicResource Decision.Duration}" />
+        <StackPanel Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,16">
+            <RadioButton x:Name="DurPerm" Style="{StaticResource Segment}" GroupName="dur" IsChecked="True" Content="{DynamicResource Duration.Permanent}" />
+            <RadioButton x:Name="DurOnce" Style="{StaticResource Segment}" GroupName="dur" Content="{DynamicResource Duration.Once}" />
+        </StackPanel>
+
+        <DockPanel Grid.Row="8" Grid.ColumnSpan="3">
+            <TextBlock x:Name="ErrorText" Foreground="{DynamicResource Brush.Deny}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="300" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="{DynamicResource Common.Cancel}" IsCancel="True" Margin="0,0,8,0" />
+                <Button Style="{StaticResource Button.Primary}" Content="{DynamicResource Common.Save}" IsDefault="True" Click="OnSave" />
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

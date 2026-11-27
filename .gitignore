@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+out/
+x64/
+*.pfx
+*.cer
+*.sys
+*.pdb

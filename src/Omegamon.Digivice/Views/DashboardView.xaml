@@ -1,0 +1,254 @@
+<UserControl x:Class="Omegamon.Digivice.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="Tile" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Margin" Value="0,0,12,12" />
+            <Setter Property="MinHeight" Value="84" />
+        </Style>
+        <DataTemplate x:Key="RankTemplate">
+            <Grid Margin="0,0,0,8" Background="Transparent" ToolTip="{Binding Detail}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="6" />
+                </Grid.RowDefinitions>
+                <DockPanel Margin="0,0,0,3">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding CountText}" Foreground="{DynamicResource Brush.Text}" FontWeight="SemiBold" Margin="8,0,0,0" />
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding DeniedText}" Foreground="{DynamicResource Brush.TextMuted}" Margin="8,0,0,0" />
+                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Brush.Text}" />
+                </DockPanel>
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{Binding Fill}" />
+                        <ColumnDefinition Width="{Binding Rest}" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.ColumnSpan="2" CornerRadius="3" Background="{DynamicResource Brush.Surface3}" />
+                    <Border CornerRadius="3" Background="{DynamicResource Brush.Info}" />
+                </Grid>
+            </Grid>
+        </DataTemplate>
+        <Style x:Key="Swatch" TargetType="Border">
+            <Setter Property="Width" Value="10" />
+            <Setter Property="Height" Value="10" />
+            <Setter Property="CornerRadius" Value="2" />
+            <Setter Property="Margin" Value="12,0,6,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <DockPanel Margin="0,0,0,12">
+                <Button DockPanel.Dock="Right" Content="{DynamicResource Dash.Reset}" Command="{Binding ResetCommand}" />
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Title}" Text="{DynamicResource Nav.Dashboard}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding Since}" />
+                </StackPanel>
+            </DockPanel>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12" BorderBrush="{DynamicResource Brush.Deny}"
+                    Visibility="{Binding Alerts.HasAlerts, Converter={StaticResource Visible}}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Style="{StaticResource Text.Icon}" FontSize="11" Text="&#xE7BA;" Foreground="{DynamicResource Brush.Deny}" Margin="0,0,6,0" />
+                        <TextBlock Style="{StaticResource Text.Section}" Margin="0" Text="{DynamicResource Alert.Section}" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Alerts.Items}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{DynamicResource Brush.Grid}" BorderThickness="0,0,0,1" Padding="0,6">
+                                    <StackPanel>
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Style="{StaticResource Button.Ghost}" MinWidth="0" Padding="8,0" Content="{DynamicResource Alert.Details}" Margin="0,0,4,0"
+                                                    Command="{Binding DataContext.Alerts.ToggleDetailsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <Button Style="{StaticResource Button.Ghost}" MinWidth="0" Padding="8,0" Content="{DynamicResource Alert.Ignore}" Margin="0,0,4,0"
+                                                    Command="{Binding DataContext.Alerts.DismissCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <Button Content="{DynamicResource Alert.Trust}" Margin="0,0,6,0" ToolTip="{DynamicResource Alert.TrustTip}"
+                                                    Command="{Binding DataContext.Alerts.TrustCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <Button Style="{StaticResource Button.Deny}" Content="{DynamicResource Alert.BlockAddress}" Margin="0,0,6,0"
+                                                    Command="{Binding DataContext.Alerts.BlockAddressCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <Button Style="{StaticResource Button.Deny}" Content="{DynamicResource Alert.BlockOwner}" IsEnabled="{Binding CanBlockOwner}" ToolTip="{Binding OwnerLabel}"
+                                                    Command="{Binding DataContext.Alerts.BlockOwnerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                        <TextBlock DockPanel.Dock="Left" Text="{Binding When}" Foreground="{DynamicResource Brush.TextFaint}" Width="56" VerticalAlignment="Center" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource Brush.TextMuted}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <Border Margin="56,8,0,2" Padding="10,8" CornerRadius="4" Background="{DynamicResource Brush.Surface2}" Visibility="{Binding IsExpanded, Converter={StaticResource Visible}}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+                                            <TextBlock Grid.Row="0" Style="{StaticResource Kv.Key}" Text="{DynamicResource Alert.ReasonLabel}" />
+                                            <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource Kv.Value}" Text="{Binding Reason}" />
+                                            <TextBlock Grid.Row="1" Style="{StaticResource Kv.Key}" Text="{DynamicResource Alert.AppLabel}" />
+                                            <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource Kv.Value}" Text="{Binding AppsText}" />
+                                            <TextBlock Grid.Row="2" Style="{StaticResource Kv.Key}" Text="{DynamicResource Alert.LocalPorts}" />
+                                            <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Kv.Value}" Text="{Binding LocalPortsText}" />
+                                            <TextBlock Grid.Row="3" Style="{StaticResource Kv.Key}" Text="{DynamicResource Alert.RemotePorts}" />
+                                            <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource Kv.Value}" Text="{Binding RemotePortsText}" />
+                                            <TextBlock Grid.Row="4" Style="{StaticResource Kv.Key}" Text="{DynamicResource Alert.AddressesLabel}" />
+                                            <TextBlock Grid.Row="4" Grid.Column="1" Style="{StaticResource Kv.Value}" FontFamily="{StaticResource Font.Mono}" FontSize="11.5" Text="{Binding AddressesText}" />
+                                            <TextBlock Grid.Row="5" Style="{StaticResource Kv.Key}" Text="{DynamicResource Detail.Names}" />
+                                            <TextBlock Grid.Row="5" Grid.Column="1" Style="{StaticResource Kv.Value}" Text="{Binding NamesText}" />
+                                            <TextBlock Grid.Row="6" Style="{StaticResource Kv.Key}" Text="{DynamicResource Detail.Owner}" />
+                                            <TextBlock Grid.Row="6" Grid.Column="1" Style="{StaticResource Kv.Value}" Text="{Binding OwnerText}" />
+                                            <TextBlock Grid.Row="7" Style="{StaticResource Kv.Key}" Text="{DynamicResource Detail.Reputation}" />
+                                            <TextBlock Grid.Row="7" Grid.Column="1" Style="{StaticResource Kv.Value}" Text="{Binding Reputation}" />
+                                            <TextBlock Grid.Row="8" Style="{StaticResource Kv.Key}" Text="{DynamicResource Alert.WindowLabel}" />
+                                            <DockPanel Grid.Row="8" Grid.Column="1">
+                                                <Button DockPanel.Dock="Right" Content="{DynamicResource Alert.ShowConnections}"
+                                                        Command="{Binding DataContext.Alerts.ShowConnectionsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                                <TextBlock Style="{StaticResource Kv.Value}" Text="{Binding Window}" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                        </Grid>
+                                    </Border>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <UniformGrid Columns="4" Margin="0,0,-12,0">
+                <Border Style="{StaticResource Tile}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Dash.Total}" />
+                        <TextBlock Style="{StaticResource Text.Hero}" Text="{Binding Total}" />
+                        <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding Direction}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tile}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="11" Text="&#xE73E;" Foreground="{DynamicResource Brush.Allow}" Margin="0,0,6,8" />
+                            <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Verdict.Allow}" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Text.Hero}" Text="{Binding Allowed}" />
+                        <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding AllowedShare}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tile}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="11" Text="&#xE711;" Foreground="{DynamicResource Brush.Deny}" Margin="0,0,6,8" />
+                            <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Verdict.Deny}" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Text.Hero}" Text="{Binding Denied}" />
+                        <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding DeniedShare}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Tile}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Text.Icon}" FontSize="11" Text="&#xE9CE;" Foreground="{DynamicResource Brush.Unknown}" Margin="0,0,6,8" />
+                            <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Verdict.Unknown}" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Text.Hero}" Text="{Binding Unknown}" />
+                        <TextBlock Style="{StaticResource Text.Muted}">
+                            <Run Text="{Binding UnknownShare, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding Pending, Mode=OneWay}" /><Run Text=" " /><Run Text="{DynamicResource Dash.PendingSuffix}" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,10">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Border Style="{StaticResource Swatch}" Background="{DynamicResource Brush.Allow}" />
+                            <TextBlock Text="{DynamicResource Verdict.Allow}" Foreground="{DynamicResource Brush.TextMuted}" />
+                            <Border Style="{StaticResource Swatch}" Background="{DynamicResource Brush.Deny}" />
+                            <TextBlock Text="{DynamicResource Verdict.Deny}" Foreground="{DynamicResource Brush.TextMuted}" />
+                            <Border Style="{StaticResource Swatch}" Background="{DynamicResource Brush.Unknown}" />
+                            <TextBlock Text="{DynamicResource Verdict.Unknown}" Foreground="{DynamicResource Brush.TextMuted}" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Text.Section}" Margin="0" Text="{DynamicResource Dash.Timeline}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock Text="{Binding TimelineMax}" Foreground="{DynamicResource Brush.TextFaint}" FontSize="10.5" Margin="0,0,0,4" />
+                    <Border BorderBrush="{DynamicResource Brush.Grid}" BorderThickness="0,1,0,1" Height="120">
+                        <ItemsControl ItemsSource="{Binding Timeline}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Background="Transparent" ToolTip="{Binding Tip}" ToolTipService.InitialShowDelay="80">
+                                        <Grid Margin="1,0">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="{Binding Empty}" />
+                                                <RowDefinition Height="{Binding Unknown}" />
+                                                <RowDefinition Height="{Binding Denied}" />
+                                                <RowDefinition Height="{Binding Allowed}" />
+                                            </Grid.RowDefinitions>
+                                            <Border Grid.Row="1" Background="{DynamicResource Brush.Unknown}" CornerRadius="2,2,0,0" />
+                                            <Border Grid.Row="2" Background="{DynamicResource Brush.Deny}" />
+                                            <Border Grid.Row="3" Background="{DynamicResource Brush.Allow}" />
+                                        </Grid>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
+                    <DockPanel Margin="0,4,0,0">
+                        <TextBlock DockPanel.Dock="Right" Text="{DynamicResource Dash.Now}" Foreground="{DynamicResource Brush.TextFaint}" FontSize="10.5" />
+                        <TextBlock Text="{DynamicResource Dash.MinutesAgo}" Foreground="{DynamicResource Brush.TextFaint}" FontSize="10.5" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Section}">
+                            <Run Text="{DynamicResource Dash.TopApps}" /><Run Text="  " /><Run Text="{Binding UniqueApps, Mode=OneWay}" Foreground="{DynamicResource Brush.TextFaint}" />
+                        </TextBlock>
+                        <ItemsControl ItemsSource="{Binding TopApps}" ItemTemplate="{StaticResource RankTemplate}" />
+                        <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Dash.Empty}" Visibility="{Binding TopApps.Count, Converter={StaticResource Hidden}}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Section}">
+                            <Run Text="{DynamicResource Dash.TopDestinations}" /><Run Text="  " /><Run Text="{Binding UniqueDestinations, Mode=OneWay}" Foreground="{DynamicResource Brush.TextFaint}" />
+                        </TextBlock>
+                        <ItemsControl ItemsSource="{Binding TopDestinations}" ItemTemplate="{StaticResource RankTemplate}" />
+                        <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Dash.Empty}" Visibility="{Binding TopDestinations.Count, Converter={StaticResource Hidden}}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="4" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Dash.TopCountries}" />
+                        <ItemsControl ItemsSource="{Binding TopCountries}" ItemTemplate="{StaticResource RankTemplate}" />
+                        <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Dash.NoGeo}" Visibility="{Binding TopCountries.Count, Converter={StaticResource Hidden}}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

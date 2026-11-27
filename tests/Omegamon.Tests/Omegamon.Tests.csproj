@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="xunit" Version="2.5.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Omegamon.Core\Omegamon.Core.csproj" />
+    <ProjectReference Include="..\..\src\Omegamon.AlterS\Omegamon.AlterS.csproj" />
+    <ProjectReference Include="..\..\src\Omegamon.WarGreymon\Omegamon.WarGreymon.csproj" />
+    <ProjectReference Include="..\..\src\Omegamon.MetalGarurumon\Omegamon.MetalGarurumon.csproj" />
+    <ProjectReference Include="..\..\src\Omegamon.Analyzer\Omegamon.Analyzer.csproj" />
+    <ProjectReference Include="..\..\src\Omegamon.Cocytus\Omegamon.Cocytus.csproj" />
+    <ProjectReference Include="..\..\src\Omegamon.Service\Omegamon.Service.csproj" />
+    <ProjectReference Include="..\..\src\Omegamon.Digivice\Omegamon.Digivice.csproj" />
+  </ItemGroup>
+</Project>

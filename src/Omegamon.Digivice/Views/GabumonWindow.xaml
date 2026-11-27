@@ -1,0 +1,147 @@
+<Window x:Class="Omegamon.Digivice.Views.GabumonWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Omegamon · Gabumon"
+        Width="340"
+        SizeToContent="Height"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        WindowStartupLocation="Manual"
+        Background="{DynamicResource Brush.Surface}"
+        Foreground="{DynamicResource Brush.Text}"
+        BorderBrush="{DynamicResource Brush.BorderStrong}"
+        BorderThickness="1"
+        FontFamily="{StaticResource Font.Ui}"
+        FontSize="12"
+        TextOptions.TextFormattingMode="Ideal"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Window.InputBindings>
+        <KeyBinding Key="A" Modifiers="Alt" Command="{Binding AllowCommand}" />
+        <KeyBinding Key="B" Modifiers="Alt" Command="{Binding DenyCommand}" />
+        <KeyBinding Key="D" Modifiers="Alt" Command="{Binding LaterCommand}" />
+        <KeyBinding Key="Right" Modifiers="Alt" Command="{Binding NextCommand}" />
+        <KeyBinding Key="Left" Modifiers="Alt" Command="{Binding PreviousCommand}" />
+    </Window.InputBindings>
+    <Window.Resources>
+        <Style x:Key="Mini" TargetType="Button" BasedOn="{StaticResource Button.Icon}">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="FontSize" Value="8" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
+        </Style>
+        <DataTemplate x:Key="SigIcon">
+            <TextBlock x:Name="I" Style="{StaticResource Text.Icon}" FontSize="11" Text="&#xE9CE;" Foreground="{DynamicResource Brush.Unknown}" ToolTip="{DynamicResource Sig.Unknown}" />
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Signature}" Value="Valid">
+                    <Setter TargetName="I" Property="Text" Value="&#xE73E;" />
+                    <Setter TargetName="I" Property="Foreground" Value="{DynamicResource Brush.Allow}" />
+                    <Setter TargetName="I" Property="ToolTip" Value="{DynamicResource Sig.Valid}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Signature}" Value="Invalid">
+                    <Setter TargetName="I" Property="Text" Value="&#xE7BA;" />
+                    <Setter TargetName="I" Property="Foreground" Value="{DynamicResource Brush.Deny}" />
+                    <Setter TargetName="I" Property="ToolTip" Value="{DynamicResource Sig.Invalid}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Signature}" Value="NotEmbedded">
+                    <Setter TargetName="I" Property="ToolTip" Value="{DynamicResource Sig.NotEmbedded}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <Grid x:Name="Root">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{DynamicResource Brush.DenySoft}" BorderBrush="{DynamicResource Brush.Deny}" BorderThickness="0,0,0,1" Padding="10,7,10,8"
+                Visibility="{Binding HasAlert, Converter={StaticResource Visible}}" MouseLeftButtonDown="OnDrag">
+            <StackPanel>
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Foreground="{DynamicResource Brush.TextFaint}" FontSize="11" VerticalAlignment="Center" Margin="6,0,0,0">
+                        <Run Text="{Binding AlertQueue.Count, Mode=OneWay}" /><Run Text=" " /><Run Text="{DynamicResource Alert.Count}" />
+                    </TextBlock>
+                    <TextBlock Style="{StaticResource Text.Icon}" FontSize="11" Text="&#xE7BA;" Foreground="{DynamicResource Brush.Deny}" Margin="0,0,6,0" />
+                    <TextBlock Text="{DynamicResource Alert.Title}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock Text="{Binding CurrentAlert.Title}" FontWeight="SemiBold" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding CurrentAlert.Title}" />
+                <TextBlock Text="{Binding CurrentAlert.Summary}" Foreground="{DynamicResource Brush.TextMuted}" FontSize="11" Margin="0,2,0,6" TextTrimming="CharacterEllipsis" ToolTip="{Binding CurrentAlert.Summary}" />
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                    <Button Style="{StaticResource Button.Ghost}" MinWidth="0" Padding="6,0" Content="{DynamicResource Alert.Details}" Command="{Binding AlertDetailsCommand}" />
+                    <Button Style="{StaticResource Button.Ghost}" MinWidth="0" Padding="6,0" Content="{DynamicResource Alert.Ignore}" Command="{Binding AlertIgnoreCommand}" />
+                    <Button Style="{StaticResource Button.Ghost}" MinWidth="0" Padding="6,0" Content="{DynamicResource Alert.Trust}" Command="{Binding AlertTrustCommand}" ToolTip="{DynamicResource Alert.TrustTip}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource Button.Deny}" Content="{DynamicResource Alert.BlockAddress}" Command="{Binding AlertBlockAddressCommand}" Margin="0,0,6,0" />
+                    <Button Style="{StaticResource Button.Deny}" Content="{DynamicResource Alert.BlockOwner}" Command="{Binding AlertBlockOwnerCommand}"
+                            IsEnabled="{Binding CurrentAlert.CanBlockOwner}" ToolTip="{Binding CurrentAlert.OwnerLabel}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <DockPanel Grid.Row="1" Margin="10,7,6,0" Background="Transparent" MouseLeftButtonDown="OnDrag" Visibility="{Binding HasCurrent, Converter={StaticResource Visible}}">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Style="{StaticResource Mini}" Content="&#xE76B;" Command="{Binding PreviousCommand}" ToolTip="Alt+←" />
+                <TextBlock Text="{Binding PositionText}" Foreground="{DynamicResource Brush.TextFaint}" FontSize="11" VerticalAlignment="Center" Margin="2,0" />
+                <Button Style="{StaticResource Mini}" Content="&#xE76C;" Command="{Binding NextCommand}" ToolTip="Alt+→" />
+                <Button Style="{StaticResource Mini}" FontSize="10" Content="&#xE721;" Command="{Binding ShowDetailsCommand}" ToolTip="{DynamicResource Gabumon.Details}" />
+                <Button Style="{StaticResource Mini}" FontSize="9" Content="&#xE8A7;" Command="{Binding OpenMainCommand}" ToolTip="{DynamicResource Gabumon.Open}" />
+            </StackPanel>
+            <Border Width="16" Height="16" CornerRadius="4" Background="{DynamicResource Brush.Accent}" VerticalAlignment="Center" Margin="0,0,8,0">
+                <TextBlock Text="Ω" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource Brush.OnAccent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ContentControl DockPanel.Dock="Right" Content="{Binding Current.Process}" ContentTemplate="{StaticResource SigIcon}" Focusable="False" VerticalAlignment="Center" Margin="6,0,4,0" />
+            <TextBlock Text="{Binding Current.AppName}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding Current.AppPath}" />
+        </DockPanel>
+
+        <StackPanel Grid.Row="2" Margin="10,6,10,0" Visibility="{Binding HasCurrent, Converter={StaticResource Visible}}">
+            <DockPanel>
+                <ContentControl Content="{Binding Current}" ContentTemplate="{StaticResource Tpl.DirectionIcon}" Focusable="False" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <TextBlock Text="{Binding Destination}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Destination}" />
+            </DockPanel>
+            <TextBlock Text="{Binding Details}" Foreground="{DynamicResource Brush.TextMuted}" FontSize="11" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Details}" />
+            <DockPanel Margin="0,4,0,0" Visibility="{Binding IsSuspicious, Converter={StaticResource Visible}}">
+                <TextBlock Style="{StaticResource Text.Icon}" FontSize="11" Text="&#xE7BA;" Foreground="{DynamicResource Brush.Deny}" Margin="0,0,6,0" VerticalAlignment="Top" />
+                <TextBlock Text="{Binding SuspicionText}" Foreground="{DynamicResource Brush.Deny}" FontSize="11" TextWrapping="Wrap" />
+            </DockPanel>
+            <ContentControl Content="{Binding Advice}" ContentTemplate="{StaticResource Tpl.AdviceCompact}" Focusable="False" Margin="0,4,0,0" />
+
+            <DockPanel Margin="0,4,0,0">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding CountdownText}" Foreground="{DynamicResource Brush.Unknown}" FontWeight="SemiBold" FontSize="11" Margin="8,0,0,0" />
+                <TextBlock Text="{Binding StateText}" Foreground="{DynamicResource Brush.TextFaint}" FontSize="11" TextTrimming="CharacterEllipsis" ToolTip="{Binding StateText}" />
+            </DockPanel>
+            <Grid Height="2" Margin="0,4,0,0" Visibility="{Binding IsHeld, Converter={StaticResource Visible}}">
+                <Border Background="{DynamicResource Brush.Surface3}" />
+                <Border x:Name="Bar" Background="{DynamicResource Brush.Unknown}" HorizontalAlignment="Left" />
+            </Grid>
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="6" />
+                    <ColumnDefinition Width="112" />
+                </Grid.ColumnDefinitions>
+                <ComboBox MinWidth="0" ItemsSource="{Binding ScopeChoices}" SelectedItem="{Binding Scope}" ItemTemplate="{StaticResource Tpl.Label}" ToolTip="{DynamicResource Decision.Scope}" />
+                <ComboBox Grid.Column="2" MinWidth="0" ItemsSource="{Binding DurationOptions}" SelectedItem="{Binding Duration}" ItemTemplate="{StaticResource Tpl.Label}" ToolTip="{DynamicResource Decision.Duration}" />
+            </Grid>
+        </StackPanel>
+
+        <DockPanel Grid.Row="3" Margin="10,10,10,10" Visibility="{Binding HasCurrent, Converter={StaticResource Visible}}">
+            <Button DockPanel.Dock="Left" Style="{StaticResource Button.Ghost}" MinWidth="0" Padding="6,0" Content="{DynamicResource Gabumon.Later}" Command="{Binding LaterCommand}" ToolTip="Alt+D" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource Button.Deny}" Content="{DynamicResource Action.Deny}" Command="{Binding DenyCommand}" Margin="0,0,6,0" ToolTip="Alt+B" />
+                <Button Style="{StaticResource Button.Allow}" Content="{DynamicResource Action.Allow}" Command="{Binding AllowCommand}" ToolTip="Alt+A" />
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+    </ScrollViewer>
+</Window>

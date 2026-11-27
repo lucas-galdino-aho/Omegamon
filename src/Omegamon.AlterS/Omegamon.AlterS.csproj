@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="8.0.0" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Omegamon.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Omegamon.Core\Omegamon.Core.csproj" />
+  </ItemGroup>
+</Project>

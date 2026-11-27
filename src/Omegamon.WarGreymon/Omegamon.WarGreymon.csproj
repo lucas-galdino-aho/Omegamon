@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Omegamon.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Omegamon.Core\Omegamon.Core.csproj" />
+    <ProjectReference Include="..\Omegamon.Cocytus\Omegamon.Cocytus.csproj" />
+  </ItemGroup>
+</Project>

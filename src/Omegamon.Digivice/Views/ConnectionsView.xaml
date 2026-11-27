@@ -1,0 +1,110 @@
+<UserControl x:Class="Omegamon.Digivice.Views.ConnectionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="clr-namespace:Omegamon.Digivice.Services">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="420" />
+            <ColumnDefinition Width="8" />
+            <ColumnDefinition Width="360" MinWidth="280" />
+        </Grid.ColumnDefinitions>
+
+        <DockPanel Grid.ColumnSpan="3" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="{Binding PauseLabel}" Command="{Binding TogglePauseCommand}" Margin="0,0,8,0" />
+                <Button Content="{DynamicResource Conn.Clear}" Command="{Binding ClearCommand}" />
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.Title}" Text="{DynamicResource Nav.Connections}" />
+                <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Conn.Subtitle}" />
+            </StackPanel>
+        </DockPanel>
+
+        <WrapPanel Grid.Row="1" Grid.ColumnSpan="3" Orientation="Horizontal" Margin="0,0,0,4">
+            <Grid Width="240" Margin="0,0,0,4">
+                <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=200}" Padding="26,0,8,0" />
+                <TextBlock Style="{StaticResource Text.Icon}" FontSize="11" Text="&#xE721;" Foreground="{DynamicResource Brush.TextFaint}" Margin="9,0,0,0" IsHitTestVisible="False" />
+                <TextBlock Text="{DynamicResource Conn.SearchHint}" Foreground="{DynamicResource Brush.TextFaint}" Margin="27,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                           Visibility="{Binding Text, ElementName=SearchBox, Converter={StaticResource Hidden}}" />
+            </Grid>
+            <ComboBox Margin="8,0,0,4" Width="140" ItemsSource="{Binding VerdictOptions}" SelectedItem="{Binding VerdictFilter}" ItemTemplate="{StaticResource Tpl.Label}" />
+            <ComboBox Margin="8,0,0,4" Width="140" ItemsSource="{Binding DirectionOptions}" SelectedItem="{Binding DirectionFilter}" ItemTemplate="{StaticResource Tpl.Label}" />
+            <ComboBox Margin="8,0,0,4" Width="170" ItemsSource="{Binding GroupOptions}" SelectedItem="{Binding Grouping}" ItemTemplate="{StaticResource Tpl.Label}" ToolTip="{DynamicResource Group.Hint}" />
+            <Button Style="{StaticResource Button.Ghost}" Margin="4,0,0,4" MinWidth="0" Content="{DynamicResource Group.CollapseAll}" Command="{Binding CollapseAllCommand}" Visibility="{Binding IsGrouped, Converter={StaticResource Visible}}" />
+            <Button Style="{StaticResource Button.Ghost}" Margin="0,0,0,4" MinWidth="0" Content="{DynamicResource Group.ExpandAll}" Command="{Binding ExpandAllCommand}" Visibility="{Binding IsGrouped, Converter={StaticResource Visible}}" />
+            <CheckBox Margin="12,0,0,4" VerticalAlignment="Center" IsChecked="{Binding SuspiciousOnly}" Content="{DynamicResource Conn.SuspiciousOnly}" ToolTip="{DynamicResource Conn.SuspiciousOnlyHint}" />
+            <Button Margin="12,0,0,4" Style="{StaticResource Button.Ghost}" MinWidth="0" Foreground="{DynamicResource Brush.Unknown}" Command="{Binding JumpToTopCommand}"
+                    Visibility="{Binding BufferedCount, Converter={StaticResource Visible}}" ToolTip="{DynamicResource Conn.NewHint}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Text.Icon}" FontSize="11" Text="&#xE74A;" Margin="0,0,6,0" />
+                    <TextBlock VerticalAlignment="Center"><Run Text="{Binding BufferedCount, Mode=OneWay, StringFormat={}{0:N0}}" /><Run Text=" " /><Run Text="{DynamicResource Conn.NewRows}" /></TextBlock>
+                </StackPanel>
+            </Button>
+        </WrapPanel>
+
+        <DataGrid x:Name="ConnGrid" Grid.Row="2" ItemsSource="{Binding View}" SelectedItem="{Binding Selected}"
+                  VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.IsVirtualizing="True">
+            <DataGrid.GroupStyle>
+                <GroupStyle ContainerStyle="{StaticResource Group.Collapsible}" />
+            </DataGrid.GroupStyle>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="{svc:Loc Col.Time}" Width="72" Binding="{Binding Timestamp, Converter={StaticResource Time}}" ElementStyle="{StaticResource Cell.Muted}" />
+                <DataGridTemplateColumn Header="{svc:Loc Col.Direction}" Width="78" CellTemplate="{StaticResource Tpl.Direction}" SortMemberPath="Direction" />
+                <DataGridTextColumn Header="{svc:Loc Col.App}" Width="150" Binding="{Binding AppName}" ElementStyle="{StaticResource Cell.Text}" />
+                <DataGridTextColumn Header="PID" Width="56" Binding="{Binding ProcessId}" ElementStyle="{StaticResource Cell.Muted}" />
+                <DataGridTextColumn Header="{svc:Loc Col.Protocol}" Width="54" Binding="{Binding Transport, Converter={StaticResource TransportText}}" ElementStyle="{StaticResource Cell.Muted}" />
+                <DataGridTextColumn Header="{svc:Loc Col.Remote}" Width="140" Binding="{Binding RemoteAddress}" ElementStyle="{StaticResource Cell.Mono}" />
+                <DataGridTextColumn Header="{svc:Loc Col.Port}" Width="56" Binding="{Binding RemotePort}" ElementStyle="{StaticResource Cell.Mono}" />
+                <DataGridTextColumn Header="{svc:Loc Col.Host}" Width="*" MinWidth="140" Binding="{Binding Fqdn}" ElementStyle="{StaticResource Cell.Text}" />
+                <DataGridTextColumn Header="{svc:Loc Col.Country}" Width="48" Binding="{Binding Intel.CountryCode}" ElementStyle="{StaticResource Cell.Muted}" />
+                <DataGridTextColumn Header="{svc:Loc Col.Owner}" Width="140" Binding="{Binding Intel.AsnOrg}" ElementStyle="{StaticResource Cell.Muted}" />
+                <DataGridTemplateColumn Header="{svc:Loc Col.Verdict}" Width="104" CellTemplate="{StaticResource Tpl.EventVerdict}" SortMemberPath="Verdict" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <GridSplitter Grid.Row="2" Grid.Column="1" Width="8" HorizontalAlignment="Stretch" Background="Transparent" />
+
+        <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource Card}" Padding="0">
+            <Grid>
+                <TextBlock Style="{StaticResource Text.Muted}" Margin="16" Text="{DynamicResource Conn.SelectHint}" Visibility="{Binding HasSelection, Converter={StaticResource Hidden}}" />
+                <DockPanel Visibility="{Binding HasSelection, Converter={StaticResource Visible}}">
+                    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Decision.Title}" />
+                            <ContentControl Content="{Binding Decision}" Focusable="False" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                                <Button Style="{StaticResource Button.Deny}" Content="{DynamicResource Action.Deny}" Command="{Binding DenyCommand}" Margin="0,0,8,0" />
+                                <Button Style="{StaticResource Button.Allow}" Content="{DynamicResource Action.Allow}" Command="{Binding AllowCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="12">
+                            <DockPanel Margin="0,0,0,10">
+                                <ContentControl DockPanel.Dock="Right" Content="{Binding Selected}" ContentTemplate="{StaticResource Tpl.EventVerdict}" Focusable="False" />
+                                <TextBlock Style="{StaticResource Text.Title}" FontSize="14" Text="{Binding Selected.AppName}" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                            <TextBlock Style="{StaticResource Text.Muted}" Margin="0,0,0,12" Visibility="{Binding Selected.CrestName, Converter={StaticResource Visible}}">
+                                <Run Text="{DynamicResource Detail.MatchedCrest}" /><Run Text=" " /><Run Text="{Binding Selected.CrestName, Mode=OneWay}" Foreground="{DynamicResource Brush.Text}" />
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource Text.Muted}" Margin="0,0,0,12" Foreground="{DynamicResource Brush.Deny}" Text="{DynamicResource Detail.BlockedExternally}"
+                                       Visibility="{Binding Selected.BlockedExternally, Converter={StaticResource Visible}}" />
+                            <ContentControl Content="{Binding Selected}" ContentTemplate="{StaticResource Tpl.Suspicion}" Focusable="False" />
+                            <ContentControl Content="{Binding Advice}" Focusable="False" />
+                            <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource Detail.WhoSection}" />
+                            <ContentControl Content="{Binding Selected.Process}" Focusable="False" />
+                            <TextBlock Style="{StaticResource Text.Section}" Margin="0,8,0,8" Text="{DynamicResource Detail.WhereSection}" />
+                            <ContentControl Content="{Binding SelectedIntel}" Focusable="False" />
+                            <ContentControl Content="{Binding Payload}" Focusable="False" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

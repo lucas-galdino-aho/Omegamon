@@ -1,0 +1,55 @@
+<Application x:Class="Omegamon.Digivice.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Omegamon.Digivice"
+             xmlns:vm="clr-namespace:Omegamon.Digivice.ViewModels"
+             xmlns:views="clr-namespace:Omegamon.Digivice.Views"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Controls.xaml" />
+                <ResourceDictionary>
+                    <local:KeyTextConverter x:Key="RoleText" Prefix="Role." Fallback="Role.none" />
+                    <local:KeyTextConverter x:Key="CategoryText" Prefix="Category." />
+                    <local:KeyTextConverter x:Key="TransportText" Prefix="Transport." />
+                    <local:KeyTextConverter x:Key="SuspicionText" Prefix="Suspicion." />
+                    <local:AllVisibleConverter x:Key="AllVisible" />
+                    <local:IsNotNullConverter x:Key="IsNotNull" />
+                    <local:IsPositiveConverter x:Key="IsPositive" />
+                    <local:EqualsConverter x:Key="IsKey" />
+                    <local:NotConverter x:Key="Not" />
+                    <local:BoolToVisibilityConverter x:Key="Visible" />
+                    <local:BoolToVisibilityConverter x:Key="Hidden" Invert="True" />
+                    <local:FileNameConverter x:Key="FileName" />
+                    <local:TimeConverter x:Key="Time" />
+                    <vm:GroupLabelConverter x:Key="GroupLabel" />
+                    <vm:GroupExpandedConverter x:Key="GroupExpanded" />
+                    <vm:GroupVerdictCountConverter x:Key="GroupVerdictCount" />
+                </ResourceDictionary>
+                <ResourceDictionary Source="Views/Details.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+                <views:DashboardView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ConnectionsViewModel}">
+                <views:ConnectionsView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:PendingViewModel}">
+                <views:PendingView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:CrestsViewModel}">
+                <views:CrestsView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:BlocksViewModel}">
+                <views:BlocksView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AlterSViewModel}">
+                <views:AlterSView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+                <views:SettingsView />
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

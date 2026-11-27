@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Omegamon.Core\Omegamon.Core.csproj" />
+  </ItemGroup>
+</Project>

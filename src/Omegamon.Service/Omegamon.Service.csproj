@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>omegamon-service</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <OutputPath>$(MSBuildThisFileDirectory)..\..\out\$(Configuration)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="8.0.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Omegamon.Core\Omegamon.Core.csproj" />
+    <ProjectReference Include="..\Omegamon.WarGreymon\Omegamon.WarGreymon.csproj" />
+    <ProjectReference Include="..\Omegamon.MetalGarurumon\Omegamon.MetalGarurumon.csproj" />
+    <ProjectReference Include="..\Omegamon.Analyzer\Omegamon.Analyzer.csproj" />
+    <ProjectReference Include="..\Omegamon.Jogress\Omegamon.Jogress.csproj" />
+    <ProjectReference Include="..\Omegamon.AlterS\Omegamon.AlterS.csproj" />
+  </ItemGroup>
+</Project>

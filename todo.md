@@ -1,0 +1,64 @@
+# TODO
+
+## Validação do modo de bloqueio (VM)
+
+- [ ] Testar o bloqueio ativo em VM (Hyper-V ou Windows Sandbox): DHCP, DNS, reboot com filtros persistentes, DigiEgg revertendo sem confirmação, `omegamon-service digiegg`
+- [ ] Confirmar o AppId do processo `System` (kernel) nos filtros WFP
+- [ ] Confirmar a recepção dos eventos de descarte (`FwpmNetEventSubscribe2`) e a direção derivada da layer
+- [ ] Medir a corrida entre a resposta DNS e o filtro dinâmico em regras por domínio (com o Cocytus a conexão é segurada e liberada pela regra; sem ele a primeira pode falhar)
+- [ ] Compilar o Cocytus na VM (VS 2022 + WDK) e corrigir o que o compilador apontar
+- [ ] Testar o Cocytus com Driver Verifier ligado (`verifier /standard /driver omegamon-cocytus.sys`): segurar, liberar, timeout, fechar o Digivice com conexões seguradas, parar o serviço, descarregar o driver
+- [ ] Confirmar que a reautorização após "Só esta vez" expirar não derruba a conexão já liberada
+- [ ] Primeiro datagrama UDP segurado é descartado (DNS fora do svchost, QUIC, NTP dependem de retransmissão): testar `FwpsReferenceNetBufferList0` no pend e devolver o NBL em `FwpsCompleteOperation0`, conferindo as regras de posse na documentação
+- [ ] Decidir o comportamento de conexões que já existiam antes de ativar o bloqueio: com o Cocytus, a reautorização sem veredito as mantém; sem o Cocytus, o bloqueio padrão as derruba
+
+## Validação de bloqueios externos, ASN e Alter-S
+
+- [ ] Confirmar em máquina gerenciada que os eventos de descarte chegam sem ligar a coleta global do WFP (modo só leitura); se não chegarem, oferecer a opção explícita
+- [ ] Validar na VM regras por ASN no bloqueio ativo: filtro por prefixo em bloqueios, IP exato em liberações, ligação na resolução DNS e no descarte
+- [ ] Validar o Alter-S em máquina pessoal: `netsh interface ipv6 set privacy` com vida em minutos, troca imediata (novo endereço após o anúncio do roteador), rotação WireGuard com `/installtunnelservice`/`/uninstalltunnelservice`
+- [ ] Alter-S: kill switch durante a troca de túnel e regra automática no Omegamon para o `wireguard.exe`
+
+- [ ] Teste de carga da interface com volume alto (50+ conexões/s por 1 h, como atrás de um proxy corporativo) medindo memória e tempo de resposta
+- [ ] Conexões acima de ~300 eventos/s ainda têm uma pausa de ~250 ms a cada 2-3 s ao reconstruir as linhas visíveis (o DataGrid gasta ~6 ms por linha): trocar por uma lista mais leve (ListView/GridView mediu ~2,5x mais rápido) se isso incomodar
+- [ ] Validar a análise por IA com chave real (Claude e um endpoint compatível com OpenAI, inclusive Ollama local) e ajustar o prompt com casos reais
+
+- [ ] Validar a captura de payload em máquina gerenciada (adaptadores Npcap, inclusive loopback para fluxos de proxy local) e o desempenho com tráfego alto
+- [ ] Payload: decodificar o QUIC Initial para extrair o nome do servidor (SNI) do HTTP/3
+
+- [ ] Regras por pasta (ex.: `C:\ProgramData\Microsoft\Windows Defender\Platform\*\`) para apps que mudam de caminho a cada atualização, com conferência de assinatura do fabricante
+
+## Zwart (honeypot)
+
+- [ ] Listeners falsos em portas comuns de ataque (RDP 3389, SMB 445, SSH 22, Telnet 23, HTTP 8080) quando não estiverem em uso
+- [ ] Registrar origem, payload inicial e credenciais tentadas; nunca executar nada recebido
+- [ ] Bloqueio automático do IP de origem por tempo configurável
+- [ ] Painel próprio e alerta no Digivice
+
+## Interface
+
+- [ ] Som opcional no Gabumon para conexão segurada
+- [ ] Editar regra existente (hoje: remover e recriar)
+- [ ] Importar e exportar regras (JSON)
+- [ ] Encerrar/suspender processo pela tela de detalhes
+
+## Inteligência
+
+- [ ] Verificação de assinatura por catálogo (binários do Windows assinados via catálogo aparecem como "sem assinatura embutida")
+- [ ] SHA-256 do executável, alerta quando o binário de uma regra mudar, consulta opcional ao VirusTotal
+- [ ] Listas de ameaça offline (abuse.ch Feodo/URLhaus, Spamhaus DROP, saídas Tor) com bloqueio automático opcional
+- [ ] Detecção de beaconing (conexões periódicas), DNS tunneling/DGA (nomes longos ou de alta entropia), primeiro contato com país novo
+- [ ] Lista de resolvedores DoH conhecidos para bloquear desvio de DNS (as regras por domínio dependem de ver o DNS)
+
+## Motor e serviço
+
+- [ ] Regras por serviço dentro do `svchost.exe` (condição WFP por SID de serviço)
+- [ ] Histórico persistente de todas as conexões (SQLite), consulta por período e exportação CSV/JSON (os bloqueios já ficam 7 dias em `activity.json`)
+- [ ] Painel e contadores do status mostram "Bloqueado" para o que só bloquearia no modo Monitor: separar os dois nas estatísticas
+- [ ] Perfis de rede (casa, trabalho, público) com conjuntos de regras próprios
+- [ ] Modo aprendizado: por N minutos, cria regras automaticamente para apps com assinatura válida
+- [ ] Digivice valida o processo dono do pipe (`GetNamedPipeServerProcessId`) antes de confiar nos dados
+- [ ] Segurar também conexões de entrada no Cocytus (pend em ALE_AUTH_RECV_ACCEPT com clone e reinjeção do pacote)
+- [ ] Assinatura de produção do Cocytus (certificado EV + attestation signing no Partner Center)
+- [ ] Instalador (MSIX ou WiX) e assinatura de código
+- [ ] Lançamento oficial (só com o Cocytus compilado, testado com Driver Verifier e assinado): publicar o instalador como Release em github.com/lucas-galdino-aho/Omegamon (o README já aponta para /releases/latest)

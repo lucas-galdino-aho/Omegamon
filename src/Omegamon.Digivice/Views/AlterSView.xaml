@@ -1,0 +1,83 @@
+<UserControl x:Class="Omegamon.Digivice.Views.AlterSView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="clr-namespace:Omegamon.Digivice.Services">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="980" HorizontalAlignment="Left">
+            <DockPanel Margin="0,0,0,12">
+                <Button DockPanel.Dock="Right" Content="{DynamicResource Common.Refresh}" Command="{Binding RefreshCommand}" />
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Title}" Text="{DynamicResource Nav.AlterS}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource AlterS.Subtitle}" />
+                </StackPanel>
+            </DockPanel>
+
+            <Border Background="{DynamicResource Brush.UnknownSoft}" BorderBrush="{DynamicResource Brush.Unknown}" BorderThickness="1" CornerRadius="4" Padding="10,8" Margin="0,0,0,12"
+                    Visibility="{Binding ShowBlocked, Converter={StaticResource Visible}}">
+                <DockPanel>
+                    <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE7BA;" Foreground="{DynamicResource Brush.Unknown}" Margin="0,0,10,0" VerticalAlignment="Top" />
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Value}" FontWeight="SemiBold" Text="{DynamicResource AlterS.BlockedTitle}" />
+                        <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource AlterS.BlockedHelp}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource AlterS.Ipv6Section}" />
+                    <TextBlock Style="{StaticResource Text.Value}" Text="{Binding PrivacyText}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" Margin="0,4,0,10" Text="{DynamicResource AlterS.Ipv6Help}" />
+                    <DataGrid ItemsSource="{Binding Addresses}" MaxHeight="220" Margin="0,0,0,10" HeadersVisibility="Column">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{svc:Loc AlterS.ColKind}" Width="100" Binding="{Binding Kind}" ElementStyle="{StaticResource Cell.Text}" />
+                            <DataGridTextColumn Header="{svc:Loc AlterS.ColAddress}" Width="*" Binding="{Binding Address}" ElementStyle="{StaticResource Cell.Mono}" />
+                            <DataGridTextColumn Header="{svc:Loc AlterS.ColInterface}" Width="160" Binding="{Binding Interface}" ElementStyle="{StaticResource Cell.Muted}" />
+                            <DataGridTextColumn Header="{svc:Loc AlterS.ColPreferred}" Width="90" Binding="{Binding Preferred}" ElementStyle="{StaticResource Cell.Muted}" />
+                            <DataGridTextColumn Header="{svc:Loc AlterS.ColValid}" Width="90" Binding="{Binding Valid}" ElementStyle="{StaticResource Cell.Muted}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Text.Label}" Text="{DynamicResource AlterS.Lifetime}" />
+                        <ComboBox Width="120" ItemsSource="{Binding LifetimeOptions}" SelectedItem="{Binding Lifetime}" ItemTemplate="{StaticResource Tpl.Label}" IsEnabled="{Binding CanChange}" />
+                        <Button Style="{StaticResource Button.Primary}" Margin="8,0,0,0" Content="{DynamicResource Common.Apply}" Command="{Binding ApplyLifetimeCommand}" />
+                        <Button Margin="8,0,0,0" Content="{DynamicResource AlterS.RotateNow}" Command="{Binding RotateIpv6Command}" ToolTip="{DynamicResource AlterS.RotateNowTip}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource AlterS.VpnSection}" />
+                    <TextBlock Style="{StaticResource Text.Value}" Text="{Binding VpnText}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" Margin="0,4,0,4" Text="{DynamicResource AlterS.VpnHelp}" />
+                    <TextBlock Style="{StaticResource Text.Muted}" Margin="0,0,0,10" FontFamily="{StaticResource Font.Mono}" FontSize="11" Text="{Binding ProfilesText}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <CheckBox VerticalAlignment="Center" IsChecked="{Binding AutoRotate}" Content="{DynamicResource AlterS.AutoRotate}" IsEnabled="{Binding CanChange}" />
+                        <ComboBox Width="110" Margin="12,0,0,0" ItemsSource="{Binding IntervalOptions}" SelectedItem="{Binding Interval}" ItemTemplate="{StaticResource Tpl.Label}" IsEnabled="{Binding CanChange}" />
+                        <Button Style="{StaticResource Button.Primary}" Margin="8,0,0,0" Content="{DynamicResource Common.Save}" Command="{Binding SaveVpnCommand}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="{DynamicResource AlterS.RotateVpn}" Command="{Binding RotateVpnCommand}" Margin="0,0,8,0" />
+                        <Button Content="{DynamicResource AlterS.OpenProfiles}" Command="{Binding OpenProfilesCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="{DynamicResource AlterS.PublicSection}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="{DynamicResource AlterS.CheckPublicIp}" Command="{Binding CheckPublicIpCommand}" />
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Value}" FontFamily="{StaticResource Font.Mono}" Text="{Binding PublicIpText}" />
+                            <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource AlterS.PublicHelp}" />
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource Text.Muted}" Foreground="{DynamicResource Brush.Deny}" Text="{Binding Error}" Visibility="{Binding Error, Converter={StaticResource Visible}}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

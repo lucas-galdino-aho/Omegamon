@@ -1,0 +1,79 @@
+<UserControl x:Class="Omegamon.Digivice.Views.BlocksView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="clr-namespace:Omegamon.Digivice.Services">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button Content="{DynamicResource Blocks.OpenCrest}" Command="{Binding OpenCrestCommand}" Margin="0,0,8,0" ToolTip="{DynamicResource Blocks.OpenCrestTip}" />
+                <Button Style="{StaticResource Button.Ghost}" Content="{DynamicResource Blocks.Refresh}" Command="{Binding RefreshCommand}" />
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Style="{StaticResource Text.Title}" Text="{DynamicResource Nav.Blocks}" />
+                <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Blocks.Subtitle}" TextWrapping="Wrap" />
+            </StackPanel>
+        </DockPanel>
+
+        <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,4">
+            <Grid Width="260" Margin="0,0,8,4">
+                <TextBox x:Name="SearchBox" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=200}" Padding="26,0,8,0" />
+                <TextBlock Style="{StaticResource Text.Icon}" FontSize="11" Text="&#xE721;" Foreground="{DynamicResource Brush.TextFaint}" Margin="9,0,0,0" IsHitTestVisible="False" />
+                <TextBlock Text="{DynamicResource Blocks.SearchHint}" Foreground="{DynamicResource Brush.TextFaint}" Margin="27,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                           Visibility="{Binding Text, ElementName=SearchBox, Converter={StaticResource Hidden}}" />
+            </Grid>
+            <ComboBox Margin="0,0,0,4" Width="190" ItemsSource="{Binding GroupOptions}" SelectedItem="{Binding Grouping}" ItemTemplate="{StaticResource Tpl.Label}" ToolTip="{DynamicResource Group.Hint}" />
+            <Button Style="{StaticResource Button.Ghost}" Margin="4,0,0,4" MinWidth="0" Content="{DynamicResource Group.CollapseAll}" Command="{Binding CollapseAllCommand}" Visibility="{Binding IsGrouped, Converter={StaticResource Visible}}" />
+            <Button Style="{StaticResource Button.Ghost}" Margin="0,0,0,4" MinWidth="0" Content="{DynamicResource Group.ExpandAll}" Command="{Binding ExpandAllCommand}" Visibility="{Binding IsGrouped, Converter={StaticResource Visible}}" />
+            <CheckBox Margin="12,0,0,4" VerticalAlignment="Center" IsChecked="{Binding IncludeWouldBlock}" Content="{DynamicResource Blocks.IncludeWould}" ToolTip="{DynamicResource Verdict.WouldDenyTip}" />
+        </WrapPanel>
+
+        <TextBlock Grid.Row="2" Style="{StaticResource Text.Muted}" Margin="0,0,0,8" Text="{Binding SummaryText}" />
+
+        <Grid Grid.Row="3">
+            <DataGrid ItemsSource="{Binding View}" SelectedItem="{Binding Selected}" VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.ScrollUnit="Pixel" VirtualizingPanel.IsVirtualizing="True">
+                <DataGrid.GroupStyle>
+                    <GroupStyle ContainerStyle="{StaticResource Group.Collapsible}" />
+                </DataGrid.GroupStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{svc:Loc Col.LastSeen}" Width="120" Binding="{Binding LastText}" SortMemberPath="Last" ElementStyle="{StaticResource Cell.Muted}" />
+                    <DataGridTextColumn Header="{svc:Loc Col.Times}" Width="64" Binding="{Binding Count, StringFormat=N0}" SortMemberPath="Count" ElementStyle="{StaticResource Cell.Text}" />
+                    <DataGridTemplateColumn Header="{svc:Loc Col.Verdict}" Width="108" CellTemplate="{StaticResource Tpl.EventVerdict}" />
+                    <DataGridTemplateColumn Header="{svc:Loc Col.Direction}" Width="78" CellTemplate="{StaticResource Tpl.Direction}" />
+                    <DataGridTemplateColumn Header="{svc:Loc Col.App}" Width="150" SortMemberPath="App">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Style="{StaticResource Cell.Text}" Text="{Binding App}" ToolTip="{Binding Model.AppPath}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="{svc:Loc Col.Destination}" Width="*" MinWidth="140" Binding="{Binding Destination}" ElementStyle="{StaticResource Cell.Text}" />
+                    <DataGridTextColumn Header="{svc:Loc Col.Remote}" Width="120" Binding="{Binding Model.RemoteAddress}" ElementStyle="{StaticResource Cell.Mono}" />
+                    <DataGridTextColumn Header="{svc:Loc Col.Port}" Width="56" Binding="{Binding Port}" ElementStyle="{StaticResource Cell.Mono}" />
+                    <DataGridTextColumn Header="{svc:Loc Col.Protocol}" Width="54" Binding="{Binding Transport}" ElementStyle="{StaticResource Cell.Muted}" />
+                    <DataGridTextColumn Header="{svc:Loc Col.Country}" Width="48" Binding="{Binding Country}" ElementStyle="{StaticResource Cell.Muted}" />
+                    <DataGridTemplateColumn Header="{svc:Loc Col.Reason}" Width="200" SortMemberPath="ReasonText">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Style="{StaticResource Cell.Muted}" Text="{Binding ReasonText}" ToolTip="{Binding ReasonText}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="{svc:Loc Col.FirstSeen}" Width="120" Binding="{Binding FirstText}" SortMemberPath="First" ElementStyle="{StaticResource Cell.Muted}" />
+                </DataGrid.Columns>
+            </DataGrid>
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="{Binding IsEmpty, Converter={StaticResource Visible}}">
+                <TextBlock Style="{StaticResource Text.Icon}" FontSize="28" Text="&#xE73E;" Foreground="{DynamicResource Brush.Allow}" HorizontalAlignment="Center" Margin="0,0,0,8" />
+                <TextBlock Style="{StaticResource Text.Muted}" Text="{DynamicResource Blocks.Empty}" HorizontalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Style="{StaticResource Text.Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Text="{DynamicResource Blocks.Loading}"
+                       Visibility="{Binding IsLoading, Converter={StaticResource Visible}}" />
+        </Grid>
+    </Grid>
+</UserControl>

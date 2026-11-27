@@ -1,0 +1,66 @@
+using System.Net;
+using System.Net.Sockets;
+
+namespace Omegamon.Core.Crests;
+
+public static class HostPattern
+{
+    public const string Loopback = "@loopback";
+
+    public static bool IsAddressPattern(string pattern) => TryParseNetwork(pattern, out _);
+
+    public static bool TryParseAsn(string? pattern, out long asn)
+    {
+        asn = 0;
+        if (string.IsNullOrWhiteSpace(pattern)) return false;
+        var p = pattern.Trim();
+        return p.Length > 2 && p.StartsWith("AS", StringComparison.OrdinalIgnoreCase) && long.TryParse(p[2..], out asn) && asn > 0;
+    }
+
+    public static bool IsNamePattern(string? pattern) =>
+        !string.IsNullOrWhiteSpace(pattern) && pattern != Loopback && !IsAddressPattern(pattern) && !TryParseAsn(pattern, out _);
+
+    public static bool TryParseNetwork(string pattern, out IPNetwork network)
+    {
+        network = default;
+        if (string.IsNullOrWhiteSpace(pattern) || pattern == Loopback) return false;
+        if (pattern.Contains('/')) return IPNetwork.TryParse(pattern, out network);
+        if (!IPAddress.TryParse(pattern, out var ip)) return false;
+        network = new IPNetwork(ip, ip.AddressFamily == AddressFamily.InterNetwork ? 32 : 128);
+        return true;
+    }
+
+    public static bool Matches(string pattern, IPAddress address, IReadOnlyCollection<string> names, long? asn = null)
+    {
+        if (pattern == Loopback) return IPAddress.IsLoopback(Normalize(address));
+        if (TryParseAsn(pattern, out var wanted)) return asn == wanted;
+        if (TryParseNetwork(pattern, out var net)) return net.Contains(Normalize(address));
+        foreach (var n in names)
+            if (MatchesName(pattern, n)) return true;
+        return false;
+    }
+
+    public static bool MatchesName(string pattern, string name)
+    {
+        name = name.TrimEnd('.');
+        pattern = pattern.Trim().TrimEnd('.');
+        if (pattern.StartsWith("*.", StringComparison.Ordinal))
+        {
+            var root = pattern[2..];
+            return name.Equals(root, StringComparison.OrdinalIgnoreCase)
+                || name.EndsWith("." + root, StringComparison.OrdinalIgnoreCase);
+        }
+        return name.Equals(pattern, StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static IPAddress Normalize(IPAddress address) => address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
+
+    public static string SuggestWildcard(string fqdn)
+    {
+        var parts = fqdn.TrimEnd('.').Split('.');
+        if (parts.Length < 2) return fqdn;
+        var tail = parts[^2].Length <= 3 && parts[^1].Length == 2 ? 3 : 2;
+        if (parts.Length < tail) return fqdn;
+        return "*." + string.Join('.', parts[^tail..]);
+    }
+}

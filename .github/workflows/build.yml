@@ -1,0 +1,43 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  cocytus:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Build Cocytus (Release)
+        run: msbuild drivers\Cocytus\Cocytus.vcxproj /p:Configuration=Release /p:Platform=x64 /p:RunCodeAnalysis=true /m /nologo /v:minimal
+
+      - name: Build Cocytus (Debug)
+        run: msbuild drivers\Cocytus\Cocytus.vcxproj /p:Configuration=Debug /p:Platform=x64 /m /nologo /v:minimal
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cocytus
+          path: |
+            drivers/Cocytus/bin/**
+          if-no-files-found: error
+
+  app:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build
+        run: dotnet build Omegamon.sln -c Release --nologo
+
+      - name: Test
+        run: dotnet test Omegamon.sln -c Release --no-build --nologo
