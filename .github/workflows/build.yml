@@ -10,17 +10,36 @@ jobs:
   cocytus:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: microsoft/setup-msbuild@v2
 
       - name: Build Cocytus (Release)
-        run: msbuild drivers\Cocytus\Cocytus.vcxproj /p:Configuration=Release /p:Platform=x64 /p:RunCodeAnalysis=true /m /nologo /v:minimal
+        run: msbuild drivers\Cocytus\Cocytus.vcxproj /p:Configuration=Release /p:Platform=x64 /p:RunCodeAnalysis=true /m /nologo /v:minimal "/flp:logfile=release.log;verbosity=detailed"
 
       - name: Build Cocytus (Debug)
-        run: msbuild drivers\Cocytus\Cocytus.vcxproj /p:Configuration=Debug /p:Platform=x64 /m /nologo /v:minimal
+        run: msbuild drivers\Cocytus\Cocytus.vcxproj /p:Configuration=Debug /p:Platform=x64 /m /nologo /v:minimal "/flp:logfile=debug.log;verbosity=detailed"
 
-      - uses: actions/upload-artifact@v4
+      - name: Report
+        if: always()
+        shell: pwsh
+        run: |
+          foreach ($log in 'release.log', 'debug.log') {
+            if (-not (Test-Path $log)) { continue }
+            $text = Get-Content $log
+            $warnings = @($text | Select-String -Pattern ': warning ' | ForEach-Object { $_.Line.Trim() } | Sort-Object -Unique)
+            $analyze = [bool]($text | Select-String -SimpleMatch '/analyze' -Quiet)
+            $infverif = [bool]($text | Select-String -SimpleMatch 'infverif' -Quiet)
+            $body = "warnings=$($warnings.Count) analyze=$analyze infverif=$infverif%0A" + (($warnings | Select-Object -First 40) -join '%0A')
+            Write-Output "::notice title=$log::$body"
+          }
+          $root = Resolve-Path drivers/Cocytus/bin -ErrorAction SilentlyContinue
+          if ($root) {
+            $files = Get-ChildItem $root -Recurse -File | ForEach-Object { "$($_.FullName.Substring($root.Path.Length + 1)) $($_.Length)" }
+            Write-Output "::notice title=artifacts::$($files -join '%0A')"
+          }
+
+      - uses: actions/upload-artifact@v5
         with:
           name: cocytus
           path: |
@@ -30,9 +49,9 @@ jobs:
   app:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 8.0.x
 

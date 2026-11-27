@@ -1,0 +1,46 @@
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = WFPCALLOUTS
+ClassGuid   = {57465043-616C-6C6F-7574-5F636C617373}
+Provider    = %ProviderName%
+CatalogFile = omegamon-cocytus.cat
+DriverVer   =
+PnpLockdown = 1
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+omegamon-cocytus.sys = 1,,
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[DefaultInstall.NT$ARCH$]
+CopyFiles = Cocytus.Files
+
+[DefaultInstall.NT$ARCH$.Services]
+AddService = OmegamonCocytus,,Cocytus.Service
+
+[DefaultUninstall.NT$ARCH$]
+LegacyUninstall = 1
+
+[DefaultUninstall.NT$ARCH$.Services]
+DelService = OmegamonCocytus,0x200
+
+[Cocytus.Files]
+omegamon-cocytus.sys
+
+[Cocytus.Service]
+DisplayName   = %ServiceDisplayName%
+Description   = %ServiceDescription%
+ServiceType   = 1
+StartType     = 3
+ErrorControl  = 1
+ServiceBinary = %13%\omegamon-cocytus.sys
+
+[Strings]
+ProviderName       = "Omegamon"
+DiskName           = "Omegamon Cocytus"
+ServiceDisplayName = "Omegamon Cocytus"
+ServiceDescription = "WFP callout that holds outbound connections until Omegamon decides"
