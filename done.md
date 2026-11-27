@@ -80,3 +80,9 @@
 - `scripts/cocytus-vm.ps1` vira `scripts/cocytus-test.ps1` e serve também para máquina pessoal: suspende o BitLocker antes de mudar Secure Boot e testsigning, Driver Verifier com reset em falha de boot e passo `Restore` (remove o certificado de teste e desliga o testsigning)
 - Instalador de produção sem o Cocytus: o MSI só leva o driver com o pacote assinado pela Microsoft (ou `-DriverPackage` explícito para teste) e a Release rascunho leva só o MSI
 - MSI com telas em português (boas-vindas, confirmação, progresso e conclusão com "Abrir o Omegamon"); janela do Digivice abre centralizada e com o tamanho salvo limitado à área útil da tela
+- MSI monta o serviço e o Digivice publicados em pastas separadas e, nas DLLs compartilhadas, fica com a maior versão (assembly e depois arquivo): a segunda publicação sobrescrevia a `System.Text.Encoding.CodePages` 9.0 da SharpPcap com a 8.0 e a gravação de payload falhava; com versão de arquivo menor, a atualização do MSI deixava de copiar a DLL e o serviço não iniciava. O build do MSI deixou de ser incremental
+- Ícone do Omegamon (Ω laranja) no executável, na janela e em Programas e Recursos
+- Erros do Npcap mostram a causa interna (antes só "The type initializer ... threw an exception")
+- Sensor: recebimento UDP do ETW com origem e destino trocados; respostas (DNS etc.) apareciam como entrada vinda da própria máquina, sem regra
+- Tabelas: colunas de largura fixa não encolhem mais até 20 px quando a tela abre estreita; veredito como primeira coluna, só com ícone (texto no tooltip), em Conexões e Bloqueios
+- Versão 0.1.1

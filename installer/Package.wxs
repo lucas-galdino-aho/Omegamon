@@ -6,6 +6,8 @@
     <Property Id="INSTALLCOCYTUS" Value="$(CocytusDefault)" Secure="yes" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/lucas-galdino-aho/Omegamon" />
     <Property Id="ARPNOMODIFY" Value="1" />
+    <Icon Id="OmegamonIcon" SourceFile="$(sys.SOURCEFILEDIR)..\src\Omegamon.Digivice\omegamon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="OmegamonIcon" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
       <Directory Id="INSTALLFOLDER" Name="Omegamon">

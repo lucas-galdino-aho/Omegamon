@@ -30,11 +30,11 @@
                     <TextBlock Style="{StaticResource Text.Muted}" Margin="0,4,0,10" Text="{DynamicResource AlterS.Ipv6Help}" />
                     <DataGrid ItemsSource="{Binding Addresses}" MaxHeight="220" Margin="0,0,0,10" HeadersVisibility="Column">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="{svc:Loc AlterS.ColKind}" Width="100" Binding="{Binding Kind}" ElementStyle="{StaticResource Cell.Text}" />
+                            <DataGridTextColumn Header="{svc:Loc AlterS.ColKind}" Width="100" MinWidth="100" Binding="{Binding Kind}" ElementStyle="{StaticResource Cell.Text}" />
                             <DataGridTextColumn Header="{svc:Loc AlterS.ColAddress}" Width="*" Binding="{Binding Address}" ElementStyle="{StaticResource Cell.Mono}" />
-                            <DataGridTextColumn Header="{svc:Loc AlterS.ColInterface}" Width="160" Binding="{Binding Interface}" ElementStyle="{StaticResource Cell.Muted}" />
-                            <DataGridTextColumn Header="{svc:Loc AlterS.ColPreferred}" Width="90" Binding="{Binding Preferred}" ElementStyle="{StaticResource Cell.Muted}" />
-                            <DataGridTextColumn Header="{svc:Loc AlterS.ColValid}" Width="90" Binding="{Binding Valid}" ElementStyle="{StaticResource Cell.Muted}" />
+                            <DataGridTextColumn Header="{svc:Loc AlterS.ColInterface}" Width="160" MinWidth="160" Binding="{Binding Interface}" ElementStyle="{StaticResource Cell.Muted}" />
+                            <DataGridTextColumn Header="{svc:Loc AlterS.ColPreferred}" Width="90" MinWidth="90" Binding="{Binding Preferred}" ElementStyle="{StaticResource Cell.Muted}" />
+                            <DataGridTextColumn Header="{svc:Loc AlterS.ColValid}" Width="90" MinWidth="90" Binding="{Binding Valid}" ElementStyle="{StaticResource Cell.Muted}" />
                         </DataGrid.Columns>
                     </DataGrid>
                     <StackPanel Orientation="Horizontal">

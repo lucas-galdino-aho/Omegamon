@@ -37,16 +37,16 @@
                     <GroupStyle ContainerStyle="{StaticResource Group.Collapsible}" />
                 </DataGrid.GroupStyle>
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="{svc:Loc Col.LastSeen}" Width="72" Binding="{Binding LastSeen, Converter={StaticResource Time}}" ElementStyle="{StaticResource Cell.Muted}" />
-                    <DataGridTemplateColumn Header="{svc:Loc Col.Direction}" Width="78" CellTemplate="{StaticResource Tpl.Direction}" />
-                    <DataGridTextColumn Header="{svc:Loc Col.App}" Width="150" Binding="{Binding AppName}" ElementStyle="{StaticResource Cell.Text}" />
+                    <DataGridTextColumn Header="{svc:Loc Col.LastSeen}" Width="72" MinWidth="72" Binding="{Binding LastSeen, Converter={StaticResource Time}}" ElementStyle="{StaticResource Cell.Muted}" />
+                    <DataGridTemplateColumn Header="{svc:Loc Col.Direction}" Width="78" MinWidth="78" CellTemplate="{StaticResource Tpl.Direction}" />
+                    <DataGridTextColumn Header="{svc:Loc Col.App}" Width="150" MinWidth="150" Binding="{Binding AppName}" ElementStyle="{StaticResource Cell.Text}" />
                     <DataGridTextColumn Header="{svc:Loc Col.Host}" Width="*" MinWidth="140" Binding="{Binding Fqdn}" ElementStyle="{StaticResource Cell.Text}" />
-                    <DataGridTextColumn Header="{svc:Loc Col.Remote}" Width="130" Binding="{Binding RemoteAddress}" ElementStyle="{StaticResource Cell.Mono}" />
-                    <DataGridTextColumn Header="{svc:Loc Col.Port}" Width="56" Binding="{Binding RemotePort}" ElementStyle="{StaticResource Cell.Mono}" />
-                    <DataGridTextColumn Header="{svc:Loc Col.Protocol}" Width="54" Binding="{Binding Transport, Converter={StaticResource TransportText}}" ElementStyle="{StaticResource Cell.Muted}" />
-                    <DataGridTextColumn Header="{svc:Loc Col.Country}" Width="48" Binding="{Binding Intel.CountryCode}" ElementStyle="{StaticResource Cell.Muted}" />
-                    <DataGridTextColumn Header="{svc:Loc Col.Hits}" Width="60" Binding="{Binding Hits}" ElementStyle="{StaticResource Cell.Text}" />
-                    <DataGridTemplateColumn Header="{svc:Loc Col.State}" Width="104">
+                    <DataGridTextColumn Header="{svc:Loc Col.Remote}" Width="130" MinWidth="130" Binding="{Binding RemoteAddress}" ElementStyle="{StaticResource Cell.Mono}" />
+                    <DataGridTextColumn Header="{svc:Loc Col.Port}" Width="56" MinWidth="56" Binding="{Binding RemotePort}" ElementStyle="{StaticResource Cell.Mono}" />
+                    <DataGridTextColumn Header="{svc:Loc Col.Protocol}" Width="54" MinWidth="54" Binding="{Binding Transport, Converter={StaticResource TransportText}}" ElementStyle="{StaticResource Cell.Muted}" />
+                    <DataGridTextColumn Header="{svc:Loc Col.Country}" Width="48" MinWidth="48" Binding="{Binding Intel.CountryCode}" ElementStyle="{StaticResource Cell.Muted}" />
+                    <DataGridTextColumn Header="{svc:Loc Col.Hits}" Width="60" MinWidth="60" Binding="{Binding Hits}" ElementStyle="{StaticResource Cell.Text}" />
+                    <DataGridTemplateColumn Header="{svc:Loc Col.State}" Width="104" MinWidth="104">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <TextBlock x:Name="S" Text="{DynamicResource Pending.Observed}" Foreground="{DynamicResource Brush.TextMuted}" VerticalAlignment="Center" />

@@ -12,6 +12,12 @@ public sealed class PacketProbe
     public const int MaxPackets = 40;
     private readonly SemaphoreSlim _busy = new(1, 1);
 
+    public static string NpcapError(Exception ex)
+    {
+        var root = ex.GetBaseException();
+        return "npcap: " + (ReferenceEquals(root, ex) ? ex.Message : $"{root.GetType().Name}: {root.Message}");
+    }
+
     public static string BuildFilter(PayloadRequest r)
     {
         var proto = r.Transport switch { Transport.Tcp => "tcp", Transport.Udp => "udp", _ => "" };
@@ -49,7 +55,7 @@ public sealed class PacketProbe
             try { devices = LibPcapLiveDeviceList.Instance; }
             catch (Exception ex)
             {
-                result.Error = "npcap: " + ex.Message;
+                result.Error = NpcapError(ex);
                 return result;
             }
             foreach (var device in devices)

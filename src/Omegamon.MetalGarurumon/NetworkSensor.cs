@@ -34,8 +34,8 @@ public sealed class NetworkSensor : IDisposable
             k.TcpIpAcceptIPV6 += d => Tcp(Direction.Inbound, d.ProcessID, d.saddr, d.sport, d.daddr, d.dport);
             k.UdpIpSend += d => Udp(Direction.Outbound, d.ProcessID, d.saddr, d.sport, d.daddr, d.dport);
             k.UdpIpSendIPV6 += d => Udp(Direction.Outbound, d.ProcessID, d.saddr, d.sport, d.daddr, d.dport);
-            k.UdpIpRecv += d => Udp(Direction.Inbound, d.ProcessID, d.saddr, d.sport, d.daddr, d.dport);
-            k.UdpIpRecvIPV6 += d => Udp(Direction.Inbound, d.ProcessID, d.saddr, d.sport, d.daddr, d.dport);
+            k.UdpIpRecv += d => Udp(Direction.Inbound, d.ProcessID, d.daddr, d.dport, d.saddr, d.sport);
+            k.UdpIpRecvIPV6 += d => Udp(Direction.Inbound, d.ProcessID, d.daddr, d.dport, d.saddr, d.sport);
             _thread = new Thread(() =>
             {
                 try { _session.Source.Process(); }

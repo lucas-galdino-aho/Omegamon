@@ -607,6 +607,31 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
+    <DataTemplate x:Key="Tpl.EventVerdictIcon">
+        <TextBlock x:Name="I" Text="&#xE9CE;" FontFamily="{StaticResource Font.Icons}" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Foreground="{DynamicResource Brush.Unknown}" ToolTip="{DynamicResource Verdict.Unknown}" />
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Verdict}" Value="Allow">
+                <Setter TargetName="I" Property="Text" Value="&#xE73E;" />
+                <Setter TargetName="I" Property="Foreground" Value="{DynamicResource Brush.Allow}" />
+                <Setter TargetName="I" Property="ToolTip" Value="{DynamicResource Verdict.Allow}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Verdict}" Value="Deny">
+                <Setter TargetName="I" Property="Text" Value="&#xE711;" />
+                <Setter TargetName="I" Property="Foreground" Value="{DynamicResource Brush.Deny}" />
+                <Setter TargetName="I" Property="ToolTip" Value="{DynamicResource Verdict.Deny}" />
+            </DataTrigger>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding Verdict}" Value="Deny" />
+                    <Condition Binding="{Binding Enforced}" Value="False" />
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="I" Property="Opacity" Value="0.55" />
+                <Setter TargetName="I" Property="ToolTip" Value="{DynamicResource Verdict.WouldDenyTip}" />
+            </MultiDataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
     <DataTemplate x:Key="Tpl.Direction">
         <StackPanel Orientation="Horizontal">
             <TextBlock x:Name="G" Text="&#xE74A;" FontFamily="{StaticResource Font.Icons}" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Info}" Margin="0,0,6,0" />

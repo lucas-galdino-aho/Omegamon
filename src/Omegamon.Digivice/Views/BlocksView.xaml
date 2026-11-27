@@ -42,11 +42,10 @@
                     <GroupStyle ContainerStyle="{StaticResource Group.Collapsible}" />
                 </DataGrid.GroupStyle>
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="{svc:Loc Col.LastSeen}" Width="120" Binding="{Binding LastText}" SortMemberPath="Last" ElementStyle="{StaticResource Cell.Muted}" />
-                    <DataGridTextColumn Header="{svc:Loc Col.Times}" Width="64" Binding="{Binding Count, StringFormat=N0}" SortMemberPath="Count" ElementStyle="{StaticResource Cell.Text}" />
-                    <DataGridTemplateColumn Header="{svc:Loc Col.Verdict}" Width="108" CellTemplate="{StaticResource Tpl.EventVerdict}" />
-                    <DataGridTemplateColumn Header="{svc:Loc Col.Direction}" Width="78" CellTemplate="{StaticResource Tpl.Direction}" />
-                    <DataGridTemplateColumn Header="{svc:Loc Col.App}" Width="150" SortMemberPath="App">
+                    <DataGridTemplateColumn Width="36" MinWidth="36" CanUserResize="False" CellTemplate="{StaticResource Tpl.EventVerdictIcon}" SortMemberPath="Verdict" />
+                    <DataGridTextColumn Header="{svc:Loc Col.LastSeen}" Width="120" MinWidth="120" Binding="{Binding LastText}" SortMemberPath="Last" ElementStyle="{StaticResource Cell.Muted}" />
+                    <DataGridTextColumn Header="{svc:Loc Col.Times}" Width="64" MinWidth="64" Binding="{Binding Count, StringFormat=N0}" SortMemberPath="Count" ElementStyle="{StaticResource Cell.Text}" />                    <DataGridTemplateColumn Header="{svc:Loc Col.Direction}" Width="78" MinWidth="78" CellTemplate="{StaticResource Tpl.Direction}" />
+                    <DataGridTemplateColumn Header="{svc:Loc Col.App}" Width="150" MinWidth="150" SortMemberPath="App">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <TextBlock Style="{StaticResource Cell.Text}" Text="{Binding App}" ToolTip="{Binding Model.AppPath}" />
@@ -54,18 +53,18 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
                     <DataGridTextColumn Header="{svc:Loc Col.Destination}" Width="*" MinWidth="140" Binding="{Binding Destination}" ElementStyle="{StaticResource Cell.Text}" />
-                    <DataGridTextColumn Header="{svc:Loc Col.Remote}" Width="120" Binding="{Binding Model.RemoteAddress}" ElementStyle="{StaticResource Cell.Mono}" />
-                    <DataGridTextColumn Header="{svc:Loc Col.Port}" Width="56" Binding="{Binding Port}" ElementStyle="{StaticResource Cell.Mono}" />
-                    <DataGridTextColumn Header="{svc:Loc Col.Protocol}" Width="54" Binding="{Binding Transport}" ElementStyle="{StaticResource Cell.Muted}" />
-                    <DataGridTextColumn Header="{svc:Loc Col.Country}" Width="48" Binding="{Binding Country}" ElementStyle="{StaticResource Cell.Muted}" />
-                    <DataGridTemplateColumn Header="{svc:Loc Col.Reason}" Width="200" SortMemberPath="ReasonText">
+                    <DataGridTextColumn Header="{svc:Loc Col.Remote}" Width="120" MinWidth="120" Binding="{Binding Model.RemoteAddress}" ElementStyle="{StaticResource Cell.Mono}" />
+                    <DataGridTextColumn Header="{svc:Loc Col.Port}" Width="56" MinWidth="56" Binding="{Binding Port}" ElementStyle="{StaticResource Cell.Mono}" />
+                    <DataGridTextColumn Header="{svc:Loc Col.Protocol}" Width="54" MinWidth="54" Binding="{Binding Transport}" ElementStyle="{StaticResource Cell.Muted}" />
+                    <DataGridTextColumn Header="{svc:Loc Col.Country}" Width="48" MinWidth="48" Binding="{Binding Country}" ElementStyle="{StaticResource Cell.Muted}" />
+                    <DataGridTemplateColumn Header="{svc:Loc Col.Reason}" Width="200" MinWidth="200" SortMemberPath="ReasonText">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <TextBlock Style="{StaticResource Cell.Muted}" Text="{Binding ReasonText}" ToolTip="{Binding ReasonText}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{svc:Loc Col.FirstSeen}" Width="120" Binding="{Binding FirstText}" SortMemberPath="First" ElementStyle="{StaticResource Cell.Muted}" />
+                    <DataGridTextColumn Header="{svc:Loc Col.FirstSeen}" Width="120" MinWidth="120" Binding="{Binding FirstText}" SortMemberPath="First" ElementStyle="{StaticResource Cell.Muted}" />
                 </DataGrid.Columns>
             </DataGrid>
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="{Binding IsEmpty, Converter={StaticResource Visible}}">

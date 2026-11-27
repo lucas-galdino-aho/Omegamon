@@ -81,7 +81,7 @@ public sealed class FlowRecorder : IDisposable
         }
         catch (Exception ex)
         {
-            Error = "npcap: " + ex.Message;
+            Error = PacketProbe.NpcapError(ex);
             Running = false;
         }
     }

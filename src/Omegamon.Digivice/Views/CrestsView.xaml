@@ -148,16 +148,16 @@
                 <GroupStyle ContainerStyle="{StaticResource Group.Collapsible}" />
             </DataGrid.GroupStyle>
             <DataGrid.Columns>
-                <DataGridTemplateColumn Header="{svc:Loc Col.Active}" Width="56">
+                <DataGridTemplateColumn Header="{svc:Loc Col.Active}" Width="56" MinWidth="56">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <CheckBox IsChecked="{Binding Enabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanToggle}" HorizontalAlignment="Center" />
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{svc:Loc Col.Action}" Width="104" CellTemplate="{StaticResource Tpl.Verdict}" />
-                <DataGridTemplateColumn Header="{svc:Loc Col.Direction}" Width="78" CellTemplate="{StaticResource Tpl.Direction}" />
-                <DataGridTemplateColumn Header="{svc:Loc Col.App}" Width="150">
+                <DataGridTemplateColumn Header="{svc:Loc Col.Action}" Width="104" MinWidth="104" CellTemplate="{StaticResource Tpl.Verdict}" />
+                <DataGridTemplateColumn Header="{svc:Loc Col.Direction}" Width="78" MinWidth="78" CellTemplate="{StaticResource Tpl.Direction}" />
+                <DataGridTemplateColumn Header="{svc:Loc Col.App}" Width="150" MinWidth="150">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock Style="{StaticResource Cell.Text}" Text="{Binding App}" ToolTip="{Binding AppPath}" />
@@ -165,13 +165,13 @@
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
                 <DataGridTextColumn Header="{svc:Loc Col.Destination}" Width="*" MinWidth="140" Binding="{Binding Host}" ElementStyle="{StaticResource Cell.Mono}" />
-                <DataGridTextColumn Header="{svc:Loc Col.Port}" Width="80" Binding="{Binding Port}" ElementStyle="{StaticResource Cell.Mono}" />
-                <DataGridTextColumn Header="{svc:Loc Col.Protocol}" Width="64" Binding="{Binding Transport}" ElementStyle="{StaticResource Cell.Muted}" />
-                <DataGridTextColumn Header="{svc:Loc Col.Origin}" Width="100" Binding="{Binding OriginText}" ElementStyle="{StaticResource Cell.Muted}" />
-                <DataGridTextColumn Header="{svc:Loc Col.Duration}" Width="90" Binding="{Binding Duration}" ElementStyle="{StaticResource Cell.Muted}" />
-                <DataGridTextColumn Header="{svc:Loc Col.Hits}" Width="70" Binding="{Binding Hits}" ElementStyle="{StaticResource Cell.Text}" />
-                <DataGridTextColumn Header="{svc:Loc Col.LastHit}" Width="76" Binding="{Binding LastHit}" ElementStyle="{StaticResource Cell.Muted}" />
-                <DataGridTextColumn Header="{svc:Loc Col.Created}" Width="118" Binding="{Binding Created}" ElementStyle="{StaticResource Cell.Muted}" />
+                <DataGridTextColumn Header="{svc:Loc Col.Port}" Width="80" MinWidth="80" Binding="{Binding Port}" ElementStyle="{StaticResource Cell.Mono}" />
+                <DataGridTextColumn Header="{svc:Loc Col.Protocol}" Width="64" MinWidth="64" Binding="{Binding Transport}" ElementStyle="{StaticResource Cell.Muted}" />
+                <DataGridTextColumn Header="{svc:Loc Col.Origin}" Width="100" MinWidth="100" Binding="{Binding OriginText}" ElementStyle="{StaticResource Cell.Muted}" />
+                <DataGridTextColumn Header="{svc:Loc Col.Duration}" Width="90" MinWidth="90" Binding="{Binding Duration}" ElementStyle="{StaticResource Cell.Muted}" />
+                <DataGridTextColumn Header="{svc:Loc Col.Hits}" Width="70" MinWidth="70" Binding="{Binding Hits}" ElementStyle="{StaticResource Cell.Text}" />
+                <DataGridTextColumn Header="{svc:Loc Col.LastHit}" Width="76" MinWidth="76" Binding="{Binding LastHit}" ElementStyle="{StaticResource Cell.Muted}" />
+                <DataGridTextColumn Header="{svc:Loc Col.Created}" Width="118" MinWidth="118" Binding="{Binding Created}" ElementStyle="{StaticResource Cell.Muted}" />
             </DataGrid.Columns>
         </DataGrid>
 
