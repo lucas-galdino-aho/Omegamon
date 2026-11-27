@@ -54,12 +54,12 @@ O MSI instala o serviço e o Digivice (self-contained, sem precisar do .NET) em 
 
 ```powershell
 ./installer/build.ps1
-msiexec /i installer\bin\Release\Omegamon-0.1.3.msi
+msiexec /i installer\bin\Release\Omegamon-0.1.4.msi
 ```
 
 Sem o Cocytus, o bloqueio ativo usa só o WFP: conexões sem regra são bloqueadas e avisadas em vez de seguradas. O MSI só leva o driver quando existe o pacote assinado pela Microsoft em `drivers\Cocytus\signed\` (`.inf`, `.sys`, `.cat`), e então o instala por padrão. Para testar o pacote assinado com certificado de teste: `./installer/build.ps1 -DriverPackage <pasta Release\Cocytus do artefato>` e `msiexec /i ... INSTALLCOCYTUS=1`.
 
-Um tag `v*` (ex.: `v0.1.3`, igual à `Version` do `Directory.Build.props`) roda o CI e cria uma Release **rascunho** com o MSI; a publicação é manual. O CAB do driver fica só no artefato `cocytus-attestation`.
+Um tag `v*` (ex.: `v0.1.4`, igual à `Version` do `Directory.Build.props`) roda o CI e cria uma Release **rascunho** com o MSI; a publicação é manual. O CAB do driver fica só no artefato `cocytus-attestation`.
 
 ## Driver Cocytus
 

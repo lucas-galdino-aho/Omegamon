@@ -12,6 +12,7 @@ public static class Baseline
     public static readonly Guid Dhcp6In = new("6f6d6567-0001-4000-8000-000000000008");
     public static readonly Guid Ntp = new("6f6d6567-0001-4000-8000-000000000009");
     public static readonly Guid Self = new("6f6d6567-0001-4000-8000-00000000000a");
+    public static readonly Guid NetBiosInternet = new("6f6d6567-0001-4000-8000-00000000000b");
 
     public static List<Crest> Create(string? selfPath)
     {
@@ -25,18 +26,19 @@ public static class Baseline
             Make(DhcpIn, "DHCP", Direction.Inbound, Transport.Udp, port: 67, localPort: 68),
             Make(Dhcp6Out, "DHCPv6", Direction.Outbound, Transport.Udp, port: 547, localPort: 546),
             Make(Dhcp6In, "DHCPv6", Direction.Inbound, Transport.Udp, port: 547, localPort: 546),
-            Make(Ntp, "NTP", Direction.Outbound, Transport.Udp, port: 123)
+            Make(Ntp, "NTP", Direction.Outbound, Transport.Udp, port: 123),
+            Make(NetBiosInternet, "NetBIOS → Internet", Direction.Outbound, Transport.Udp, host: HostPattern.Internet, port: 137, action: Verdict.Deny)
         };
         if (!string.IsNullOrEmpty(selfPath))
             list.Add(Make(Self, "Omegamon", Direction.Outbound, Transport.Any, app: selfPath));
         return list;
     }
 
-    private static Crest Make(Guid id, string name, Direction dir, Transport t, string? host = null, int? port = null, int? localPort = null, string? app = null) => new()
+    private static Crest Make(Guid id, string name, Direction dir, Transport t, string? host = null, int? port = null, int? localPort = null, string? app = null, Verdict action = Verdict.Allow) => new()
     {
         Id = id,
         Name = name,
-        Action = Verdict.Allow,
+        Action = action,
         Direction = dir,
         Transport = t,
         Host = host,

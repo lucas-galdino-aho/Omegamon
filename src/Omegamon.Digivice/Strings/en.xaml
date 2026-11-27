@@ -145,6 +145,7 @@
     <sys:String x:Key="Crest.AnyApp">Any app</sys:String>
     <sys:String x:Key="Crest.AnyHost">Any destination</sys:String>
     <sys:String x:Key="Crest.Loopback">Loopback (local)</sys:String>
+    <sys:String x:Key="Crest.Internet">Internet (public IPs)</sys:String>
     <sys:String x:Key="Crest.LocalPort">local {0}</sys:String>
     <sys:String x:Key="Crest.AnyPort">Any</sys:String>
     <sys:String x:Key="Crest.AnyProtocol">Any</sys:String>

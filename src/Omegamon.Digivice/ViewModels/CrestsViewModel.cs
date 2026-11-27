@@ -34,7 +34,7 @@ public sealed class CrestRow : ObservableObject
     public bool CanToggle => !Model.IsBaseline;
     public string App => Model.AppPath == null ? UiResources.T("Crest.AnyApp") : System.IO.Path.GetFileName(Model.AppPath) is { Length: > 0 } f ? f : Model.AppPath;
     public string? AppPath => Model.AppPath;
-    public string Host => Model.Host == null ? UiResources.T("Crest.AnyHost") : Model.Host == Core.Crests.HostPattern.Loopback ? UiResources.T("Crest.Loopback") : Model.Host;
+    public string Host => Model.Host == null ? UiResources.T("Crest.AnyHost") : Model.Host == Core.Crests.HostPattern.Loopback ? UiResources.T("Crest.Loopback") : Model.Host == Core.Crests.HostPattern.Internet ? UiResources.T("Crest.Internet") : Model.Host;
     public string Port => Model.Port?.ToString() ?? (Model.LocalPort is { } lp ? UiResources.F("Crest.LocalPort", lp) : UiResources.T("Crest.AnyPort"));
     public string Transport => Model.Transport == Core.Transport.Any ? UiResources.T("Crest.AnyProtocol") : Model.Transport.ToString().ToUpperInvariant();
     public string Duration => Model.IsBaseline ? UiResources.T("Crest.Baseline") : Model.Duration == CrestDuration.Once ? UiResources.T("Duration.Once") : UiResources.T("Duration.Permanent");

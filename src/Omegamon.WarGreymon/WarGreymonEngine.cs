@@ -172,6 +172,12 @@ public sealed class WarGreymonEngine : IDisposable
             foreach (var layer in LayersFor(c.Direction, null)) Add(c, layer, null);
             return;
         }
+        if (c.Host == HostPattern.Internet)
+        {
+            foreach (var n in HostPattern.InternetNetworks)
+                foreach (var layer in LayersFor(c.Direction, n.BaseAddress.AddressFamily)) Add(c, layer, n);
+            return;
+        }
         if (HostPattern.TryParseNetwork(c.Host, out var net))
         {
             foreach (var layer in LayersFor(c.Direction, net.BaseAddress.AddressFamily)) Add(c, layer, net);

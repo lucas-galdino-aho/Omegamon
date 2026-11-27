@@ -57,6 +57,64 @@ public class CrestTests : IDisposable
     }
 
     [Fact]
+    public void Baseline_blocks_netbios_to_internet_only()
+    {
+        var c = Match(Direction.Outbound, Transport.Udp, "System", "142.251.154.4", 137);
+        Assert.NotNull(c);
+        Assert.Equal(Baseline.NetBiosInternet, c!.Id);
+        Assert.Equal(Verdict.Deny, c.Action);
+        Assert.Null(Match(Direction.Outbound, Transport.Udp, "System", "192.168.1.20", 137));
+        Assert.Null(Match(Direction.Outbound, Transport.Udp, "System", "fe80::1", 137));
+    }
+
+    [Theory]
+    [InlineData("8.8.8.8", true)]
+    [InlineData("1.0.0.1", true)]
+    [InlineData("11.0.0.1", true)]
+    [InlineData("100.63.255.255", true)]
+    [InlineData("100.128.0.0", true)]
+    [InlineData("172.15.255.255", true)]
+    [InlineData("172.32.0.0", true)]
+    [InlineData("192.167.255.255", true)]
+    [InlineData("192.169.0.0", true)]
+    [InlineData("223.255.255.255", true)]
+    [InlineData("2001:4860:4860::8888", true)]
+    [InlineData("0.1.2.3", false)]
+    [InlineData("10.1.2.3", false)]
+    [InlineData("100.64.0.1", false)]
+    [InlineData("127.0.0.1", false)]
+    [InlineData("169.254.1.1", false)]
+    [InlineData("172.16.0.1", false)]
+    [InlineData("172.31.255.255", false)]
+    [InlineData("192.168.0.1", false)]
+    [InlineData("224.0.0.251", false)]
+    [InlineData("255.255.255.255", false)]
+    [InlineData("fe80::1", false)]
+    [InlineData("fd00::1", false)]
+    [InlineData("ff02::1", false)]
+    [InlineData("::1", false)]
+    public void Internet_pattern_covers_public_space_only(string ip, bool expected) =>
+        Assert.Equal(expected, HostPattern.Matches(HostPattern.Internet, IPAddress.Parse(ip), []));
+
+    [Fact]
+    public void Internet_networks_are_disjoint_cidrs()
+    {
+        var v4 = HostPattern.InternetNetworks.Where(n => n.BaseAddress.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork).ToList();
+        Assert.Equal(51, v4.Count);
+        foreach (var a in v4)
+            foreach (var b in v4)
+                if (!ReferenceEquals(a, b) && a != b) Assert.False(a.Contains(b.BaseAddress));
+        Assert.False(HostPattern.IsNamePattern(HostPattern.Internet));
+        Assert.False(HostPattern.IsAddressPattern(HostPattern.Internet));
+    }
+
+    [Theory]
+    [InlineData("142.251.154.4", "4.154.251.142.in-addr.arpa")]
+    [InlineData("2001:db8::1", "1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa")]
+    public void Ptr_query_name(string ip, string expected) =>
+        Assert.Equal(expected, Omegamon.Analyzer.PtrLookup.ArpaName(IPAddress.Parse(ip)));
+
+    [Fact]
     public void Unknown_connection_has_no_match()
     {
         Assert.Null(Match(Direction.Outbound, Transport.Tcp, Chrome, "142.250.79.36", 443, 50000, "www.google.com"));

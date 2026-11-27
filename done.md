@@ -92,3 +92,6 @@
 - Descartes do WFP voltam a chegar: o `FWPM_NET_EVENT3` entregue pelo `FwpmNetEventSubscribe2` usa o cabeçalho versão 2 (tipo no offset 104, união no 112), e o serviço lia como cabeçalho versão 3 (136/144), descartando todo evento. Conexões barradas pelo bloqueio padrão (ex.: Microsoft Store) não apareciam em Conexões, Pendentes nem Bloqueios; os "Bloqueado" vistos vinham só de regras explícitas casadas no ETW
 - Versão 0.1.3
 - Configurações: as caixas de Inteligência (DNS reverso, loopback, gravação de payload, AbuseIPDB) valem na hora; antes só o "Salvar" do rodapé as enviava, e o "Salvar" do Omega In Force recarregava a tela desmarcando o AbuseIPDB
+- DNS reverso de IP público só pelo DNS (PTR via `DnsQuery_W`, sem NetBIOS): o `Dns.GetHostEntryAsync` caía no NBSTAT (UDP 137, processo System) para todo IP público sem nome reverso, vazando consultas NetBIOS para a internet e gerando alertas contra o próprio Omegamon. IPs da LAN continuam com o recuo para NetBIOS
+- Padrão de host `@internet` (espaço IPv4 público em 51 blocos CIDR e `2000::/3`) e regra-base "NetBIOS → Internet" que bloqueia UDP 137 de saída para IPs públicos no bloqueio ativo, sem afetar a LAN
+- Versão 0.1.4

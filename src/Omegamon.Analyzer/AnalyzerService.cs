@@ -119,9 +119,14 @@ public sealed class AnalyzerService : IDisposable
             string? name = null;
             try
             {
-                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
-                var entry = await Dns.GetHostEntryAsync(ip.ToString(), cts.Token);
-                if (!string.IsNullOrEmpty(entry.HostName) && entry.HostName != ip.ToString()) name = entry.HostName;
+                if (category == AddressCategory.Public)
+                    name = await PtrLookup.QueryAsync(ip, TimeSpan.FromSeconds(3));
+                else
+                {
+                    using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+                    var entry = await Dns.GetHostEntryAsync(ip.ToString(), cts.Token);
+                    if (!string.IsNullOrEmpty(entry.HostName) && entry.HostName != ip.ToString()) name = entry.HostName;
+                }
             }
             catch { }
             _rdns[ip] = name;
