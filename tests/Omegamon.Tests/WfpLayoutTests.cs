@@ -54,7 +54,7 @@ public class WfpLayoutTests
     {
         Assert.Equal(64, NetEvent3Layout.AppIdSize);
         Assert.Equal(72, NetEvent3Layout.AppIdData);
-        Assert.Equal(136, NetEvent3Layout.Type);
-        Assert.Equal(144, NetEvent3Layout.Union);
+        Assert.Equal(104, NetEvent3Layout.Type);
+        Assert.Equal(112, NetEvent3Layout.Union);
     }
 }

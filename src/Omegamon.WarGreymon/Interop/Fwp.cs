@@ -221,8 +221,8 @@ internal static class NetEvent3Layout
     public const int RemotePort = 54;
     public const int AppIdSize = 64;
     public const int AppIdData = 72;
-    public const int Type = 136;
-    public const int Union = 144;
+    public const int Type = 104;
+    public const int Union = 112;
     public const int DropFilterId = 0;
     public const int DropLayerId = 8;
 }

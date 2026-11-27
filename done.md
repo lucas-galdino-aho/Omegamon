@@ -89,3 +89,4 @@
 - MSI instala o serviço em `service\` (com o driver em `service\driver\`) e o Digivice na raiz, cada um com o próprio runtime self-contained, no lugar da mescla de DLLs: a pasta única fazia o Digivice carregar a `System.Text.Json` 10 do serviço sem a `System.IO.Pipelines` correspondente, e toda mensagem do serviço derrubava a conexão. Atualizações sobrescrevem todos os arquivos (`REINSTALLMODE=amus`)
 - Digivice registra em `digivice.log` o motivo de cada queda da conexão com o serviço e reconecta também após exceções inesperadas
 - Versão 0.1.2
+- Descartes do WFP voltam a chegar: o `FWPM_NET_EVENT3` entregue pelo `FwpmNetEventSubscribe2` usa o cabeçalho versão 2 (tipo no offset 104, união no 112), e o serviço lia como cabeçalho versão 3 (136/144), descartando todo evento. Conexões barradas pelo bloqueio padrão (ex.: Microsoft Store) não apareciam em Conexões, Pendentes nem Bloqueios; os "Bloqueado" vistos vinham só de regras explícitas casadas no ETW
