@@ -4,11 +4,8 @@
 
 - [ ] Testar o bloqueio ativo em VM (Hyper-V ou Windows Sandbox): DHCP, DNS, reboot com filtros persistentes, DigiEgg revertendo sem confirmação, `omegamon-service digiegg`
 - [ ] Confirmar o AppId do processo `System` (kernel) nos filtros WFP
-- [ ] Confirmar a recepção dos eventos de descarte (`FwpmNetEventSubscribe2`) e a direção derivada da layer
 - [ ] Medir a corrida entre a resposta DNS e o filtro dinâmico em regras por domínio (com o Cocytus a conexão é segurada e liberada pela regra; sem ele a primeira pode falhar)
-- [ ] Testar o Cocytus com Driver Verifier ligado (máquina pessoal, `scripts/cocytus-test.ps1` com o artefato `cocytus` do CI: Prepare, Install, Verifier, Status, Uninstall, Restore): segurar, liberar, timeout, fechar o Digivice com conexões seguradas, parar o serviço, descarregar o driver
 - [ ] Confirmar que a reautorização após "Só esta vez" expirar não derruba a conexão já liberada
-- [ ] Primeiro datagrama UDP segurado é descartado (DNS fora do svchost, QUIC, NTP dependem de retransmissão): testar `FwpsReferenceNetBufferList0` no pend e devolver o NBL em `FwpsCompleteOperation0`, conferindo as regras de posse na documentação
 - [ ] Decidir o comportamento de conexões que já existiam antes de ativar o bloqueio: com o Cocytus, a reautorização sem veredito as mantém; sem o Cocytus, o bloqueio padrão as derruba
 
 ## Validação de bloqueios externos, ASN e Alter-S
@@ -36,7 +33,6 @@
 
 ## Interface
 
-- [ ] Som opcional no Gabumon para conexão segurada
 - [ ] Editar regra existente (hoje: remover e recriar)
 - [ ] Importar e exportar regras (JSON)
 - [ ] Encerrar/suspender processo pela tela de detalhes
@@ -57,12 +53,20 @@
 - [ ] Perfis de rede (casa, trabalho, público) com conjuntos de regras próprios
 - [ ] Modo aprendizado: por N minutos, cria regras automaticamente para apps com assinatura válida
 - [ ] Digivice valida o processo dono do pipe (`GetNamedPipeServerProcessId`) antes de confiar nos dados
-- [ ] Segurar também conexões de entrada no Cocytus (pend em ALE_AUTH_RECV_ACCEPT com clone e reinjeção do pacote)
-- [ ] Assinatura de produção do Cocytus (certificado EV + attestation signing no Partner Center): assinar com o EV o CAB do artefato `cocytus-attestation` e submeter
 - [ ] Assinatura de código do MSI e dos executáveis (o instalador já sai do CI sem assinatura)
 - [ ] Testar o MSI sem o Cocytus: instalar, bloqueio ativo só com WFP, reparar, atualizar para uma versão maior e desinstalar (filtros WFP e serviço removidos)
 - [ ] MSI que falha na atualização (rollback) deixa os filtros WFP persistentes do bloqueio ativo sem o serviço: a rede fica bloqueada para tudo sem regra até reinstalar. Remover os filtros antes da troca de arquivos (ou no rollback) e não falhar a instalação só porque o serviço não iniciou
 - [ ] Com o bloqueio ativo, a mesma tentativa aparece duas vezes em Conexões: "Sem regra" (o ETW vê o connect antes do WFP decidir) e "Bloqueado" (descarte do WFP). Juntar pelo fluxo ou esconder o evento do ETW quando o descarte chegar logo depois
 - [ ] Npcap ausente: em Configurações, mostrar "Npcap não instalado" com link para npcap.com em vez do erro técnico, e citar o Npcap na tela final do instalador (a licença gratuita não permite embuti-lo; só com Npcap OEM)
 - [ ] Primeira Release sem o Cocytus: tag `v0.1.3` e publicar a Release rascunho (o README já aponta para /releases/latest)
+
+## Cocytus (estacionado)
+
+Sem assinatura da Microsoft (certificado EV, que exige empresa, + attestation signing) o driver só carrega com Secure Boot desligado e testsigning ligado, o que não vale para uso pessoal. O código e o build no CI continuam; o Omegamon funciona só com o WFP (conexão sem regra é bloqueada e vai para Pendentes).
+
+- [ ] Testar o Cocytus com Driver Verifier ligado (máquina pessoal, `scripts/cocytus-test.ps1` com o artefato `cocytus` do CI: Prepare, Install, Verifier, Status, Uninstall, Restore): segurar, liberar, timeout, fechar o Digivice com conexões seguradas, parar o serviço, descarregar o driver
+- [ ] Primeiro datagrama UDP segurado é descartado (DNS fora do svchost, QUIC, NTP dependem de retransmissão): testar `FwpsReferenceNetBufferList0` no pend e devolver o NBL em `FwpsCompleteOperation0`, conferindo as regras de posse na documentação
+- [ ] Som opcional no Gabumon para conexão segurada
+- [ ] Segurar também conexões de entrada no Cocytus (pend em ALE_AUTH_RECV_ACCEPT com clone e reinjeção do pacote)
+- [ ] Assinatura de produção do Cocytus (certificado EV + attestation signing no Partner Center): assinar com o EV o CAB do artefato `cocytus-attestation` e submeter
 - [ ] Release com o Cocytus (testado com Driver Verifier e assinado): MSI com o pacote de `drivers/Cocytus/signed/`, testado com o driver instalado por padrão
