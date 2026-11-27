@@ -6,8 +6,7 @@
 - [ ] Confirmar o AppId do processo `System` (kernel) nos filtros WFP
 - [ ] Confirmar a recepção dos eventos de descarte (`FwpmNetEventSubscribe2`) e a direção derivada da layer
 - [ ] Medir a corrida entre a resposta DNS e o filtro dinâmico em regras por domínio (com o Cocytus a conexão é segurada e liberada pela regra; sem ele a primeira pode falhar)
-- [ ] Compilar o Cocytus na VM (VS 2022 + WDK) e corrigir o que o compilador apontar
-- [ ] Testar o Cocytus com Driver Verifier ligado (`verifier /standard /driver omegamon-cocytus.sys`): segurar, liberar, timeout, fechar o Digivice com conexões seguradas, parar o serviço, descarregar o driver
+- [ ] Testar o Cocytus com Driver Verifier ligado na VM (`scripts/cocytus-vm.ps1` com o artefato `cocytus` do CI: Prepare, Install, Verifier, Status): segurar, liberar, timeout, fechar o Digivice com conexões seguradas, parar o serviço, descarregar o driver
 - [ ] Confirmar que a reautorização após "Só esta vez" expirar não derruba a conexão já liberada
 - [ ] Primeiro datagrama UDP segurado é descartado (DNS fora do svchost, QUIC, NTP dependem de retransmissão): testar `FwpsReferenceNetBufferList0` no pend e devolver o NBL em `FwpsCompleteOperation0`, conferindo as regras de posse na documentação
 - [ ] Decidir o comportamento de conexões que já existiam antes de ativar o bloqueio: com o Cocytus, a reautorização sem veredito as mantém; sem o Cocytus, o bloqueio padrão as derruba
@@ -59,6 +58,6 @@
 - [ ] Modo aprendizado: por N minutos, cria regras automaticamente para apps com assinatura válida
 - [ ] Digivice valida o processo dono do pipe (`GetNamedPipeServerProcessId`) antes de confiar nos dados
 - [ ] Segurar também conexões de entrada no Cocytus (pend em ALE_AUTH_RECV_ACCEPT com clone e reinjeção do pacote)
-- [ ] Assinatura de produção do Cocytus (certificado EV + attestation signing no Partner Center)
+- [ ] Assinatura de produção do Cocytus (certificado EV + attestation signing no Partner Center): assinar com o EV o CAB do artefato `cocytus-attestation` e submeter
 - [ ] Instalador (MSIX ou WiX) e assinatura de código
 - [ ] Lançamento oficial (só com o Cocytus compilado, testado com Driver Verifier e assinado): publicar o instalador como Release em github.com/lucas-galdino-aho/Omegamon (o README já aponta para /releases/latest)

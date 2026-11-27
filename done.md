@@ -72,3 +72,5 @@
 - Nomes só da linhagem do Omegamon: Wizardmon virou Alter-S, Puppetmon virou Zwart e a análise por IA ganhou o nome Omega In Force
 - Cocytus: unload seguro (libera as conexões seguradas antes de desregistrar os callouts e só descarrega depois que o desregistro conclui) e alvo Windows 10 2004
 - Compilação no GitHub Actions: driver Cocytus (Release com análise de código e Debug) com o .sys como artefato, mais build e testes da solução .NET
+- Cocytus compilado no CI (VS 2022 + WDK 10.0.26100) sem avisos, inclusive na análise de código; INF de driver primitivo validado pelo InfVerif, catálogo pelo Inf2Cat e CAB pronto para attestation signing
+- `scripts/cocytus-vm.ps1`: prepara a VM de teste (certificado de teste, testsigning, dump), instala o pacote, liga o Driver Verifier, mostra o estado e desinstala
