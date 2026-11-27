@@ -8,7 +8,7 @@ Firewall de host para Windows: mostra em tempo real toda conexão de entrada e s
 
 O instalador fica na página de [Releases](https://github.com/lucas-galdino-aho/Omegamon/releases/latest).
 
-A primeira versão oficial ainda não foi publicada: ela sai junto com o driver Cocytus assinado pela Microsoft e testado. Até lá, compile a partir do código (veja [Build e testes](#build-e-testes)).
+A primeira versão oficial ainda não foi publicada: ela sai junto com o driver Cocytus assinado pela Microsoft e testado. Até lá, cada commit no `main` gera um MSI de teste (sem assinatura) no [Actions](https://github.com/lucas-galdino-aho/Omegamon/actions/workflows/build.yml), no artefato `omegamon-installer`.
 
 ## Módulos
 
@@ -37,9 +37,9 @@ Em máquinas gerenciadas (EDR, VPN, Intune, Zscaler etc. detectados), o bloqueio
 
 ## Requisitos
 
-- Windows 10 1809+ ou Windows 11, x64
-- .NET 8 SDK
+- Windows 10 1809+ ou Windows 11, x64 (o Cocytus exige Windows 10 2004+)
 - Execução como administrador (serviço e interface)
+- Para compilar: .NET 8 SDK; para o driver, Visual Studio 2022 com o WDK (ou o CI)
 
 ## Build e testes
 
@@ -48,33 +48,53 @@ dotnet build Omegamon.sln -c Release
 dotnet test tests/Omegamon.Tests
 ```
 
-## Driver Cocytus (somente em VM)
+## Instalador
 
-Requer Visual Studio 2022 com "Desktop development with C++" e o Windows Driver Kit (WDK). Windows 10 2004 ou mais recente.
-
-```powershell
-msbuild drivers\Cocytus\Cocytus.vcxproj /p:Configuration=Release /p:Platform=x64
-```
-
-O build assina o driver com certificado de teste. Na VM, com Secure Boot desligado:
+O MSI instala o serviço e o Digivice (self-contained, sem precisar do .NET) em `C:\Program Files\Omegamon`, cria o atalho no menu Iniciar e registra e inicia o serviço do Windows. Ao desinstalar, remove antes todos os filtros WFP do Omegamon e o driver.
 
 ```powershell
-bcdedit /set testsigning on
+./installer/build.ps1
+msiexec /i installer\bin\Release\Omegamon-0.1.0.msi
+msiexec /i installer\bin\Release\Omegamon-0.1.0.msi INSTALLCOCYTUS=1
 ```
 
-Reinicie e copie `drivers\Cocytus\bin\Release\omegamon-cocytus.sys` para `out\Release\` antes do `install`. Fora da VM, com Secure Boot, o driver precisa de assinatura da Microsoft (certificado EV + Partner Center).
+O pacote do Cocytus vai junto em `driver\`, mas só é instalado com `INSTALLCOCYTUS=1` enquanto for o assinado com certificado de teste. Com o pacote assinado pela Microsoft em `drivers\Cocytus\signed\` (`.inf`, `.sys`, `.cat`), o build usa ele e passa a instalar o Cocytus por padrão.
+
+Um tag `v*` (ex.: `v0.1.0`, igual à `Version` do `Directory.Build.props`) roda o CI e cria uma Release **rascunho** com o MSI e o CAB do driver; a publicação é manual.
+
+## Driver Cocytus
+
+O CI (`.github/workflows/build.yml`, runner `windows-2022` com VS 2022 e WDK) compila o driver em Release, com análise de código, e em Debug, valida o INF (InfVerif), gera o catálogo (Inf2Cat) e publica:
+
+- `cocytus`: pacote assinado com certificado de teste (`Release\Cocytus\` com `.inf`, `.sys`, `.cat`) e o `omegamon-cocytus.cer`
+- `cocytus-attestation`: CAB (`.inf`, `.sys`, `.pdb`) para a submissão de attestation signing no Partner Center, assinado antes com certificado EV
+
+Para compilar localmente: `msbuild drivers\Cocytus\Cocytus.vcxproj /p:Configuration=Release /p:Platform=x64` com o MSBuild x64 (o de 32 bits não carrega o InfVerif do WDK 26100).
+
+### Teste em VM com Driver Verifier
+
+Em uma VM Hyper-V com Secure Boot desligado, extraia o artefato `cocytus` e, em um PowerShell elevado:
+
+```powershell
+.\scripts\cocytus-vm.ps1 -Step Prepare -Package <pasta do artefato>    # certificado de teste, testsigning, dump; reinicie
+.\scripts\cocytus-vm.ps1 -Step Install -Package <pasta do artefato>    # instala pelo INF e carrega o driver
+.\scripts\cocytus-vm.ps1 -Step Verifier                                # liga o Driver Verifier; reinicie
+.\scripts\cocytus-vm.ps1 -Step Status                                  # estado do driver, do Verifier e dumps
+.\scripts\cocytus-vm.ps1 -Step Uninstall -Package <pasta do artefato>
+```
+
+Com o driver carregado, instale o MSI (sem `INSTALLCOCYTUS`, o driver já está no sistema) e percorra os cenários do `todo.md`: segurar, liberar, timeout, fechar o Digivice com conexões seguradas, parar o serviço e descarregar o driver.
 
 ## Execução
 
-Os dois executáveis saem em `out\<Configuração>\`. Abra só o `Omegamon.exe`: se o serviço não estiver rodando, a interface inicia o `omegamon-service.exe` da mesma pasta (sem console; log em `%LocalAppData%\Omegamon\omegamon-service.log`) e o encerra ao fechar. Se o serviço do Windows estiver instalado, ela apenas o inicia e ele continua rodando depois.
+Instalado, tudo fica em `C:\Program Files\Omegamon`; compilado, os dois executáveis saem em `out\<Configuração>\`. Abra só o `Omegamon.exe`: se o serviço não estiver rodando, a interface inicia o `omegamon-service.exe` da mesma pasta (sem console; log em `%LocalAppData%\Omegamon\omegamon-service.log`) e o encerra ao fechar. Se o serviço do Windows estiver instalado, ela apenas o inicia e ele continua rodando depois.
 
 A interface fica na bandeja: o ícone mostra o estado (verde monitor, laranja bloqueio ativo, âmbar conexões seguradas ou alertas, vermelho desconectado), o clique abre a janela, e fechar a janela só a esconde. Para encerrar, use "Sair" no menu do ícone. Em Configurações › Interface, "Iniciar com o Windows" cria uma tarefa agendada que abre o Omegamon na bandeja no login, já elevado.
 
-Como serviço do Windows:
+Como serviço do Windows (o MSI já faz isso):
 
 ```powershell
-omegamon-service.exe install
-omegamon-service.exe uninstall
+omegamon-service.exe install              # idempotente; --cocytus instala também o pacote do driver de driveromegamon-service.exe uninstall            # remove os filtros WFP, o driver e o serviço
 ```
 
 ## Omega In Force: análise por IA (opcional)

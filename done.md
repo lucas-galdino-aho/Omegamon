@@ -74,3 +74,6 @@
 - Compilação no GitHub Actions: driver Cocytus (Release com análise de código e Debug) com o .sys como artefato, mais build e testes da solução .NET
 - Cocytus compilado no CI (VS 2022 + WDK 10.0.26100) sem avisos, inclusive na análise de código; INF de driver primitivo validado pelo InfVerif, catálogo pelo Inf2Cat e CAB pronto para attestation signing
 - `scripts/cocytus-vm.ps1`: prepara a VM de teste (certificado de teste, testsigning, dump), instala o pacote, liga o Driver Verifier, mostra o estado e desinstala
+- Instalador MSI (WiX 5) gerado no CI: serviço e Digivice self-contained, atalho, serviço registrado e iniciado, desinstalação que remove antes os filtros WFP e o driver; Cocytus opcional (`INSTALLCOCYTUS=1`) até existir o pacote assinado em `drivers/Cocytus/signed/`
+- `omegamon-service install` idempotente e com `--cocytus` (instala o pacote do driver pelo INF via DiInstallDriver); `uninstall` tolera serviço ausente e remove o pacote via DiUninstallDriver
+- Tag `v*` cria Release rascunho com o MSI e o CAB do driver; `CLAUDE.md` com as convenções do projeto

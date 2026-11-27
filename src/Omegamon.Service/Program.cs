@@ -5,12 +5,15 @@ using Omegamon.Service;
 using Omegamon.WarGreymon;
 
 const string ServiceName = "Omegamon";
+const int ServiceAlreadyRunning = 1056;
+const int ServiceExists = 1073;
+const int ServiceDoesNotExist = 1060;
 
 var verb = args.Length > 0 ? args[0].ToLowerInvariant() : "run";
 switch (verb)
 {
     case "install":
-        return Install();
+        return Install(args.Skip(1).Any(a => a.Equals("--cocytus", StringComparison.OrdinalIgnoreCase)));
     case "uninstall":
         return Uninstall();
     case "digiegg":
@@ -18,9 +21,10 @@ switch (verb)
     case "help":
     case "--help":
     case "-h":
-        Console.WriteLine("omegamon-service [run|install|uninstall|digiegg]");
+        Console.WriteLine("omegamon-service [run|install [--cocytus]|uninstall|digiegg]");
         Console.WriteLine("  run        start the service in this console (default)");
         Console.WriteLine("  install    register and start the Windows service (and the Cocytus driver if omegamon-cocytus.sys is next to this exe)");
+        Console.WriteLine("             --cocytus also installs the driver package from driver/omegamon-cocytus.inf");
         Console.WriteLine("  uninstall  stop service, remove every Omegamon WFP filter, unregister service and driver");
         Console.WriteLine("  digiegg    emergency: remove every Omegamon WFP filter and switch to Monitor mode");
         return 0;
@@ -70,19 +74,33 @@ static int Sc(string arguments)
     return p.ExitCode;
 }
 
-static int Install()
+static int Install(bool cocytus)
 {
     var exe = Environment.ProcessPath!;
-    if (CocytusDriver.BesideExecutable() is { } sys && !CocytusDriver.Installed())
+    if (cocytus && CocytusDriver.PackageBesideExecutable() is { } inf)
+    {
+        try
+        {
+            CocytusDriver.InstallPackage(inf);
+            Console.WriteLine("Cocytus driver package installed.");
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("Cocytus driver package install failed: " + ex.Message);
+        }
+    }
+    else if (CocytusDriver.BesideExecutable() is { } sys && !CocytusDriver.Installed())
     {
         var driverCode = CocytusDriver.Install(sys);
         Console.WriteLine(driverCode == 0 ? "Cocytus driver registered." : $"Cocytus driver registration failed ({driverCode}).");
     }
     var code = Sc($"create {ServiceName} binPath= \"\\\"{exe}\\\"\" start= auto DisplayName= \"Omegamon\"");
+    if (code == ServiceExists) code = Sc($"config {ServiceName} binPath= \"\\\"{exe}\\\"\" start= auto");
     if (code != 0) return code;
     Sc($"description {ServiceName} \"Omegamon firewall service (WarGreymon, MetalGarurumon, Analyzer)\"");
     Sc($"failure {ServiceName} reset= 86400 actions= restart/5000/restart/10000/restart/30000");
-    return Sc($"start {ServiceName}");
+    code = Sc($"start {ServiceName}");
+    return code == ServiceAlreadyRunning ? 0 : code;
 }
 
 static int Uninstall()
@@ -90,8 +108,21 @@ static int Uninstall()
     Sc($"stop {ServiceName}");
     Thread.Sleep(2000);
     DigiEggReset();
+    if (CocytusDriver.PackageBesideExecutable() is { } inf)
+    {
+        try
+        {
+            CocytusDriver.UninstallPackage(inf);
+            Console.WriteLine("Cocytus driver package removed.");
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("Cocytus driver package removal failed: " + ex.Message);
+        }
+    }
     if (CocytusDriver.Installed()) CocytusDriver.Uninstall();
-    return Sc($"delete {ServiceName}");
+    var code = Sc($"delete {ServiceName}");
+    return code == ServiceDoesNotExist ? 0 : code;
 }
 
 static int DigiEggReset()

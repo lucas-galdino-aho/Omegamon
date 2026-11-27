@@ -9,3 +9,5 @@ x64/
 *.cer
 *.sys
 *.pdb
+installer/stage/
+!drivers/Cocytus/signed/*.sys

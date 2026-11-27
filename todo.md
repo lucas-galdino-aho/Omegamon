@@ -59,5 +59,6 @@
 - [ ] Digivice valida o processo dono do pipe (`GetNamedPipeServerProcessId`) antes de confiar nos dados
 - [ ] Segurar também conexões de entrada no Cocytus (pend em ALE_AUTH_RECV_ACCEPT com clone e reinjeção do pacote)
 - [ ] Assinatura de produção do Cocytus (certificado EV + attestation signing no Partner Center): assinar com o EV o CAB do artefato `cocytus-attestation` e submeter
-- [ ] Instalador (MSIX ou WiX) e assinatura de código
+- [ ] Assinatura de código do MSI e dos executáveis (o instalador já sai do CI sem assinatura)
+- [ ] Testar o MSI na VM: instalar, instalar com `INSTALLCOCYTUS=1`, reparar, atualizar para uma versão maior e desinstalar (filtros WFP, serviço e driver removidos)
 - [ ] Lançamento oficial (só com o Cocytus compilado, testado com Driver Verifier e assinado): publicar o instalador como Release em github.com/lucas-galdino-aho/Omegamon (o README já aponta para /releases/latest)

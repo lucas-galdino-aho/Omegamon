@@ -1,0 +1,13 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <PropertyGroup>
+    <OutputName>Omegamon-$(Version)</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <StageDir Condition="'$(StageDir)' == ''">$(MSBuildThisFileDirectory)stage</StageDir>
+    <CocytusDefault Condition="'$(CocytusDefault)' == ''">0</CocytusDefault>
+    <DefineConstants>Version=$(Version);AppDir=$(StageDir)\app;CocytusDefault=$(CocytusDefault)</DefineConstants>
+    <DefineConstants Condition="Exists('$(StageDir)\driver\omegamon-cocytus.inf')">$(DefineConstants);DriverDir=$(StageDir)\driver</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
+</Project>

@@ -3,6 +3,7 @@ name: build
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -102,3 +103,51 @@ jobs:
 
       - name: Test
         run: dotnet test Omegamon.sln -c Release --no-build --nologo
+
+  installer:
+    needs: cocytus
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: cocytus
+          path: drivers/Cocytus/bin
+
+      - name: Build MSI
+        shell: pwsh
+        run: ./installer/build.ps1
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: omegamon-installer
+          path: installer/bin/**/*.msi
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [app, installer]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: dist
+
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${{ github.ref_name }}"
+          --repo "${{ github.repository }}"
+          --draft
+          --title "Omegamon ${{ github.ref_name }}"
+          --generate-notes
+          dist/omegamon-installer/*.msi
+          dist/cocytus-attestation/*.cab
