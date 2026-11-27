@@ -43,6 +43,13 @@ jobs:
               Notice "$log tail" $tail
             }
           }
+          $targets = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\build' -Recurse -Filter WindowsDriver.common.targets | Select-Object -First 1
+          if ($targets) {
+            $content = Get-Content $targets.FullName
+            $hits = $content | Select-String -Pattern '(?i)infverif' | ForEach-Object { "$($_.LineNumber): $($_.Line.Trim())" } | Select-Object -First 40
+            Notice 'infverif targets' @($hits)
+          }
+          Notice 'infverif exe' @(Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10' -Recurse -Filter infverif.* -ErrorAction SilentlyContinue | ForEach-Object FullName)
           $root = Resolve-Path drivers/Cocytus/bin -ErrorAction SilentlyContinue
           if ($root) {
             Notice 'artifacts' @(Get-ChildItem $root -Recurse -File | ForEach-Object { "$($_.FullName.Substring($root.Path.Length + 1)) $($_.Length)" })
