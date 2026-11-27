@@ -13,6 +13,8 @@ jobs:
       - uses: actions/checkout@v5
 
       - uses: microsoft/setup-msbuild@v2
+        with:
+          msbuild-architecture: x64
 
       - name: Build Cocytus (Release)
         run: msbuild drivers\Cocytus\Cocytus.vcxproj /p:Configuration=Release /p:Platform=x64 /p:RunCodeAnalysis=true /m /nologo /v:minimal "/flp:logfile=release.log;verbosity=detailed"
@@ -43,23 +45,47 @@ jobs:
               Notice "$log tail" $tail
             }
           }
-          $targets = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\build' -Recurse -Filter WindowsDriver.common.targets | Select-Object -First 1
-          if ($targets) {
-            $content = Get-Content $targets.FullName
-            $hits = $content | Select-String -Pattern '(?i)infverif' | ForEach-Object { "$($_.LineNumber): $($_.Line.Trim())" } | Select-Object -First 40
-            Notice 'infverif targets' @($hits)
-          }
-          Notice 'infverif exe' @(Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10' -Recurse -Filter infverif.* -ErrorAction SilentlyContinue | ForEach-Object FullName)
           $root = Resolve-Path drivers/Cocytus/bin -ErrorAction SilentlyContinue
           if ($root) {
             Notice 'artifacts' @(Get-ChildItem $root -Recurse -File | ForEach-Object { "$($_.FullName.Substring($root.Path.Length + 1)) $($_.Length)" })
           }
+
+      - name: Attestation CAB
+        shell: pwsh
+        run: |
+          $rel = Resolve-Path drivers/Cocytus/bin/Release
+          @(
+            '.OPTION EXPLICIT'
+            '.Set CabinetFileCountThreshold=0'
+            '.Set FolderFileCountThreshold=0'
+            '.Set FolderSizeThreshold=0'
+            '.Set MaxCabinetSize=0'
+            '.Set MaxDiskFileCount=0'
+            '.Set MaxDiskSize=0'
+            '.Set CompressionType=MSZIP'
+            '.Set Cabinet=on'
+            '.Set Compress=on'
+            '.Set CabinetNameTemplate=omegamon-cocytus.cab'
+            '.Set DiskDirectoryTemplate=cab'
+            '.Set DestinationDir=Cocytus'
+            "`"$rel\Cocytus\omegamon-cocytus.inf`""
+            "`"$rel\Cocytus\omegamon-cocytus.sys`""
+            "`"$rel\omegamon-cocytus.pdb`""
+          ) | Set-Content cocytus.ddf -Encoding ascii
+          makecab /f cocytus.ddf
+          if (-not (Test-Path cab/omegamon-cocytus.cab)) { throw 'CAB not created' }
 
       - uses: actions/upload-artifact@v5
         with:
           name: cocytus
           path: |
             drivers/Cocytus/bin/**
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: cocytus-attestation
+          path: cab/omegamon-cocytus.cab
           if-no-files-found: error
 
   app:
