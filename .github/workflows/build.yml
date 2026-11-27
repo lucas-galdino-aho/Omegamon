@@ -132,6 +132,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v5
         with:
+          name: omegamon-installer
           path: dist
 
       - name: Draft release
@@ -143,4 +144,4 @@ jobs:
           --draft
           --title "Omegamon ${{ github.ref_name }}"
           --generate-notes
-          dist/omegamon-installer/*.msi
+          $(find dist -name '*.msi')
