@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Omegamon"
         MinWidth="960" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Brush.Bg}"
         Foreground="{DynamicResource Brush.Text}"
         FontFamily="{StaticResource Font.Ui}"

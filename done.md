@@ -79,3 +79,4 @@
 - Tag `v*` cria Release rascunho com o MSI e o CAB do driver; `CLAUDE.md` com as convenções do projeto
 - `scripts/cocytus-vm.ps1` vira `scripts/cocytus-test.ps1` e serve também para máquina pessoal: suspende o BitLocker antes de mudar Secure Boot e testsigning, Driver Verifier com reset em falha de boot e passo `Restore` (remove o certificado de teste e desliga o testsigning)
 - Instalador de produção sem o Cocytus: o MSI só leva o driver com o pacote assinado pela Microsoft (ou `-DriverPackage` explícito para teste) e a Release rascunho leva só o MSI
+- MSI com telas em português (boas-vindas, confirmação, progresso e conclusão com "Abrir o Omegamon"); janela do Digivice abre centralizada e com o tamanho salvo limitado à área útil da tela

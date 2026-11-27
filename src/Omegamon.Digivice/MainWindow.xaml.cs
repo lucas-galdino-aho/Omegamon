@@ -14,8 +14,9 @@ public partial class MainWindow : Window
         InitializeComponent();
         _vm = vm;
         DataContext = vm;
-        Width = Math.Max(MinWidth, vm.Prefs.WindowWidth);
-        Height = Math.Max(MinHeight, vm.Prefs.WindowHeight);
+        var area = SystemParameters.WorkArea;
+        Width = Math.Min(area.Width, Math.Max(MinWidth, vm.Prefs.WindowWidth));
+        Height = Math.Min(area.Height, Math.Max(MinHeight, vm.Prefs.WindowHeight));
         SourceInitialized += (_, _) => UiResources.ApplyTitleBar(this);
         Closing += (_, _) =>
         {
